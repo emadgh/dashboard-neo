@@ -46,7 +46,7 @@ export function AccountPage({section,onSelect}:{section:string;onSelect:(s:strin
  if(section==='settings')return <SettingsPage/>;
  if(section==='password')return <PasswordPage/>;
  if(section==='security')return <SecurityPage/>;
- if(section==='storefront')return <><DemoNote>{t("پیش‌نمایش محلی محصولات منتشرشده؛ فروشگاه عمومی نیست.")}</DemoNote><div className="demo-summary-grid">{catalog.filter(p=>p.published!==false).map(p=><SurfaceCard key={p.id} contentClassName="py-4"><CardContent className="space-y-3"><ProductIcon name={p.icon}/><p className="font-medium break-words">{t(p.name)}</p><p>{language==='en'?'</p></CardContent></SurfaceCard>)}</div></>;
+ if(section==='storefront')return <><DemoNote>{t("پیش‌نمایش محلی محصولات منتشرشده؛ فروشگاه عمومی نیست.")}</DemoNote><div className="demo-summary-grid">{catalog.filter(p=>p.published!==false).map(p=><SurfaceCard key={p.id} contentClassName="py-4"><CardContent className="space-y-3"><ProductIcon name={p.icon}/><p className="font-medium break-words">{t(p.name)}</p><p>{language==='en'?'$'+n(p.price,2):money(p.price,2)}</p></CardContent></SurfaceCard>)}</div></>;
  return <Panel title={t("خروج از محیط نمونه")}><p className="text-muted-foreground mb-4">{t("با انتخاب خروج به صفحه ورود منتقل می‌شوید. این نسخه نشست احراز هویت واقعی ندارد.")}</p><div className="flex flex-wrap gap-3"><Button asChild className="rounded-full min-h-11"><Link href="/login">{t("خروج و رفتن به صفحه ورود")}</Link></Button><Button variant="outline" onClick={()=>onSelect('dashboard')} className="rounded-full min-h-11">{t("انصراف")}</Button></div></Panel>;
 }
 +n(p.price,2):money(p.price,2)}</p></CardContent></SurfaceCard>)}</div></>;

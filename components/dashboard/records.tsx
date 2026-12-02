@@ -35,7 +35,7 @@ export function ProductList({query='',onOpen,full=false,inventory=false,onAll,on
     {id:'product',label:'محصول',value:p=>p.name,hideable:false,cell:p=><div className="flex items-center gap-2">{p.image?<img src={p.image} alt="" className="size-11 rounded-xl object-cover"/>:<ProductIcon name={p.icon}/>}<Button variant="link" className="p-0 text-foreground min-h-11 h-auto whitespace-normal text-start break-words" onClick={()=>onOpen('product',p.id)}>{t(p.name)}</Button></div>},
     {id:'id',label:'شناسه',value:p=>p.sku??p.id,cell:p=><bdi dir="ltr">{p.sku??p.id}</bdi>},
     {id:'category',label:'دسته‌بندی',value:p=>p.category??'—'},
-    {id:'price',label:'قیمت',value:p=>p.price,edit:{type:'number',min:0,max:1000000000,step:.01,onSave:(p,v)=>updateCell(p,'price',v)},align:'end',cell:p=>language==='en'?'},
+    {id:'price',label:'قیمت',value:p=>p.price,edit:{type:'number',min:0,max:1000000000,step:.01,onSave:(p,v)=>updateCell(p,'price',v)},align:'end',cell:p=>language==='en'?'$'+n(p.price,Number.isInteger(p.price)?0:2):money(p.price,Number.isInteger(p.price)?0:2)},
     {id:'stock',label:'موجودی',value:p=>p.trackStock===false?null:p.stock,edit:{type:'number',min:0,max:1000000000,step:1,enabled:p=>p.trackStock!==false,onSave:(p,v)=>updateCell(p,'stock',v)},align:'end',cell:p=>p.trackStock===false?t('بدون ردیابی'):n(p.stock)},
     {id:'sales',label:'فروش',value:p=>p.sales,align:'end',cell:p=>n(p.sales)},
     {id:'status',label:'وضعیت',value:p=>p.published===false?'پیش‌نویس':'منتشرشده',cell:p=><Badge variant="secondary" className={p.published===false?'status-pending':'status-positive'}>{t(p.published===false?'پیش‌نویس':'منتشرشده')}</Badge>},

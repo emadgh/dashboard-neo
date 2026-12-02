@@ -68,3 +68,23 @@ test('command header, search and footer never overlap and results scroll',async(
  await expect(dialog).not.toBeVisible();
  await expect(trigger).toBeFocused();
 });
+
+test('first data column blends into table until horizontal scrolling',async({page})=>{
+ await page.goto('/#products');
+ const scroll=page.locator('.neo-advanced-table').first();
+ await expect(scroll).toBeVisible();
+ const cell=scroll.locator('tbody .neo-first-column').first();
+ await expect(cell).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+ await expect(cell).toHaveCSS('position','sticky');
+ // Force overflow even on a wide desktop viewport to exercise the sticky layer.
+ await scroll.evaluate(el=>{
+   const table=el.querySelector('table')!;
+   table.style.minWidth=(el.clientWidth+400)+'px';
+   el.scrollLeft=getComputedStyle(el).direction==='rtl'?-200:200;
+ });
+ await expect(scroll).toHaveAttribute('data-column-pinned','');
+ await expect(cell).not.toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+ await scroll.evaluate(el=>{el.scrollLeft=0});
+ await expect(scroll).not.toHaveAttribute('data-column-pinned','');
+ await expect(cell).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+});

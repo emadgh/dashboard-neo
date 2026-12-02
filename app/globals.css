@@ -274,7 +274,11 @@ body{font-size:16px;line-height:1.75}
 .neo-filter-panel{border:1px solid var(--border);border-radius:16px;padding:12px;background:var(--muted)}
 .neo-select-cell{width:44px;min-width:44px}
 .neo-select-cell input{width:18px;height:18px;accent-color:var(--primary);cursor:pointer}
-.neo-advanced-table .neo-first-column{position:sticky;inset-inline-start:0;background:var(--popover);z-index:1}
+.neo-advanced-table{--neo-pinned-surface:#e3e7e4}
+.neo-advanced-table .neo-first-column{position:sticky;inset-inline-start:0;background:transparent;z-index:1}
+.neo-advanced-table[data-column-pinned] .neo-first-column{background:var(--neo-pinned-surface)}
+.neo-advanced-table[data-column-pinned] tbody tr:hover .neo-first-column{background:color-mix(in srgb,var(--neo-pinned-surface),var(--muted) 50%)}
+.neo-advanced-table[data-column-pinned] tbody tr[data-state=selected] .neo-first-column{background:var(--muted)}
 .neo-table-compact td{padding-block:5px}
 .neo-media-image{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;background:var(--muted)}
 .neo-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
@@ -328,7 +332,7 @@ html[lang=en] body{font-family:Arial,system-ui,sans-serif}
 html[lang=en] .metric-value{font-variant-numeric:tabular-nums}
 .neo-card .neo-editable-cell span{white-space:nowrap}
 .neo-card .neo-inline-edit input{font-variant-numeric:tabular-nums}
-[data-theme=dark] .neo-first-column{background:#303b34}
+[data-theme=dark] .neo-advanced-table{--neo-pinned-surface:#303b34}
 [data-theme=dark] .neo-menu [data-highlighted]{background:#435247;color:#f2f6f3}
 [data-theme=dark] .neo-card [data-slot=button][data-variant=ghost]:hover{background:#435247;color:#f2f6f3}
 [data-theme=dark] .neo-card .bg-\[\#dfe2e0\]{color:#1e2922}

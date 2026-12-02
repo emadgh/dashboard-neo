@@ -5,7 +5,7 @@ import { Card,CardHeader,CardTitle,CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Avatar,AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { ArrowDownRight,ArrowUpRight,Backpack,BottleWine,Footprints,Headphones,Smartphone,Package,ArrowLeft } from 'lucide-react';
+import { ArrowDownRight,ArrowUpRight,Backpack,Droplet,Footprints,Headphones,Smartphone,Package,ArrowLeft } from 'lucide-react';
 import BranchedMenu,{type BranchedMenuProps} from '@/components/react-bits/branchedmenu';
 import CountUp from '@/components/react-bits/countup';
 import FadeContent from '@/components/react-bits/fadecontent';
@@ -39,7 +39,7 @@ export function StatusBadge({status}:{status:Status}){
   const s=statuses[status];
   return <Badge variant="secondary" className={`status-${s.tone} rounded-full border-0`}><span className="size-1.5 rounded-full bg-current"/>{s.label}</Badge>;
 }
-const icons={foot:Footprints,backpack:Backpack,bottle:BottleWine,phone:Smartphone,headphones:Headphones};
+const icons={foot:Footprints,backpack:Backpack,bottle:Droplet,phone:Smartphone,headphones:Headphones};
 export function ProductIcon({name}:{name:string}){
   const Icon=icons[name as keyof typeof icons]??Package;
   return <Avatar className="size-11 shrink-0 rounded-[15px]"><AvatarFallback className="rounded-[15px] bg-[#dfe2e0] text-[#414945]"><Icon size={20} strokeWidth={1.5}/></AvatarFallback></Avatar>;

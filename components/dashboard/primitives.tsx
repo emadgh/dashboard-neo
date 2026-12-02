@@ -1,4 +1,5 @@
 'use client';
+import {Empty,EmptyHeader,EmptyTitle,EmptyDescription,EmptyContent} from '@/components/ui/empty';
 import {useLocale} from '@/lib/i18n';
 import type { ReactNode } from 'react';
 import { useSyncExternalStore, useState } from 'react';
@@ -72,7 +73,7 @@ export function ViewButton({onClick,children='مشاهده'}:{onClick:()=>void;c
   return <Button size="sm" variant="outline" className="rounded-full bg-white/45 text-xs shadow-none whitespace-normal h-auto min-h-11" onClick={onClick}>{typeof children==='string'?t(children):children}<ArrowLeft className="size-3 rtl:rotate-0 ltr:rotate-180"/></Button>;
 }
 export function EmptyState({onReset}:{onReset?:()=>void}={}){
- const {t,n,language,uiDir}=useLocale();return <div className="text-muted-foreground text-center py-6 space-y-3"><p>{t("نتیجه‌ای یافت نشد. عبارت جستجو یا فیلترها را بررسی کنید.")}</p>{onReset&&<Button variant="outline" className="rounded-full min-h-11" onClick={onReset}>{t("پاک کردن فیلترهای جدول")}</Button>}</div>}
+ const {t,n,language,uiDir}=useLocale();return <Empty><EmptyHeader><EmptyTitle>{t("نتیجه‌ای یافت نشد.")}</EmptyTitle><EmptyDescription>{t("نتیجه‌ای یافت نشد. عبارت جستجو یا فیلترها را بررسی کنید.")}</EmptyDescription></EmptyHeader>{onReset&&<EmptyContent><Button variant="outline" className="min-h-11" onClick={onReset}>{t("پاک کردن فیلترهای جدول")}</Button></EmptyContent>}</Empty>}
 
 export function RecordRow({icon,title,description,actions}:{icon:ReactNode;title:ReactNode;description?:ReactNode;actions:ReactNode}){
  const {t,n,language,uiDir}=useLocale();

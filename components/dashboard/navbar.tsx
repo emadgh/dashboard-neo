@@ -1,4 +1,5 @@
 'use client';
+import {InputGroup,InputGroupAddon,InputGroupInput,InputGroupButton} from '@/components/ui/input-group';
 import {useLocale} from '@/lib/i18n';
 import { useState,type ReactNode } from 'react';
 import {profile} from '@/lib/local-demo';
@@ -57,7 +58,7 @@ export function Navbar({quickAction,searchEnabled=true,query,onQuery,onMenu,onSe
  const {t,n,language,uiDir}=useLocale();
   return <header className="header-bar">
     <Button variant="outline" size="icon" className="mobile-nav-trigger rounded-full size-11 shrink-0" onClick={onMenu} aria-label={t("باز کردن منو")}><Menu size={18}/></Button>
-    {searchEnabled&&<div className="search-box"><Search aria-hidden="true" className="size-4 text-muted-foreground"/><Input aria-label={t("جستجو در رکوردهای این بخش")} value={query} onChange={e=>onQuery(e.target.value)} placeholder={t("جستجو در رکوردها…")} className="rounded-full ps-10 pe-12 bg-white/70 h-11 shadow-none"/>{query&&<Button variant="ghost" size="icon" className="search-clear absolute end-0 top-0 rounded-full size-11" aria-label={t("پاک کردن جستجو")} onClick={()=>onQuery('')}><X size={16} aria-hidden="true"/></Button>}</div>}
+    {searchEnabled&&<InputGroup className="search-box min-h-11"><InputGroupAddon><Search aria-hidden="true"/></InputGroupAddon><InputGroupInput aria-label={t("جستجو در رکوردهای این بخش")} value={query} onChange={e=>onQuery(e.target.value)} placeholder={t("جستجو در رکوردها…")} className="min-h-11"/>{query&&<InputGroupAddon align="inline-end"><InputGroupButton variant="ghost" size="icon-sm" aria-label={t("پاک کردن جستجو")} onClick={()=>onQuery('')}><X aria-hidden="true"/></InputGroupButton></InputGroupAddon>}</InputGroup>}
     <div className="flex-1"/>
     {quickAction}<LanguageToggle/><BackgroundMotionButton/>
     <Notifications events={events} onRead={onRead} onAllRead={onAllRead} onSelect={onSelect}/>

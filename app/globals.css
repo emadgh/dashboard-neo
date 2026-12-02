@@ -333,3 +333,25 @@ html[lang=en] .metric-value{font-variant-numeric:tabular-nums}
 [data-theme=dark] .neo-card [data-slot=button][data-variant=ghost]:hover{background:#435247;color:#f2f6f3}
 [data-theme=dark] .neo-card .bg-\[\#dfe2e0\]{color:#1e2922}
 @media(max-width:640px){.header-bar .search-box{flex:1 1 100%;min-width:0}.header-bar .flex-1:empty{flex:0 0 0}.header-bar{column-gap:6px;row-gap:8px}.header-bar>button{flex-shrink:0}}
+
+/* shadcn composition + official React Bits radio; scoped adapters only. */
+.neo-option-radio{max-width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;padding:2px;scrollbar-width:thin}
+.neo-option-radio [role=radiogroup]{max-width:none;flex-shrink:0}
+.neo-option-radio [role=radio]:focus-visible{outline:2px solid var(--ring);outline-offset:3px;border-radius:18px}
+.header-bar .neo-option-radio,.auth-topbar .neo-option-radio{flex-shrink:0}
+.search-box[data-slot=input-group] svg{position:static;transform:none;pointer-events:none}
+.search-box[data-slot=input-group],.table-search[data-slot=input-group]{border-radius:999px}
+.search-box[data-slot=input-group] input,.table-search[data-slot=input-group] input{padding-inline:4px;box-shadow:none}
+[data-theme=dark] .search-box[data-slot=input-group] input{background:transparent!important}
+[data-slot=field-group].form-fields{display:grid}
+.neo-select-cell [data-slot=checkbox]{width:18px;height:18px}
+.neo-select-cell [data-slot=checkbox] svg{position:static}
+[data-slot=field] [data-slot=field-description]{color:var(--muted-foreground)}
+[data-slot=slider]{min-height:44px}
+[data-slot=input-group] [data-slot=input-group-addon]{padding-inline:10px}
+[data-slot=input-group] [data-slot=input-group-control]{min-width:0}
+.auth-form[data-slot=field-group]{gap:18px}
+.auth-form [data-slot=input-group]{border-radius:14px;background:var(--background)}
+[data-theme=dark] [data-slot=alert]{background:var(--card);color:var(--foreground)}
+[data-theme=dark] [data-slot=alert][class*=text-destructive]{color:var(--destructive)}
+@media(max-width:640px){.header-bar .neo-option-radio{max-width:130px}.auth-topbar .auth-motion{flex-wrap:wrap}}

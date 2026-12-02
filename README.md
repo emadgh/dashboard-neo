@@ -117,3 +117,11 @@ See [docs/ui-ux-audit.md](docs/ui-ux-audit.md) for rule-level findings, changes 
 - **Localization:** Persian/English interface dictionary; switch language from the navbar, auth layout or appearance settings. Language selection changes default direction; RTL/LTR can also be chosen independently. Interface headings, navigation, shared table controls, auth forms and common messages are localized. Seeded and user-entered content can retain its original language; English does not change stored record values or calendar system.
 - **Theme:** dark contrast and logical spacing refinements; multi-image details show the product gallery. No new dependencies in this release.
 - **QA:** additional browser tests cover cell editing, language persistence, dark mode and representative layout checks. CI includes desktop/mobile screenshots as review artifacts. See Actions for actual results.
+
+## Neo 1.8 — shadcn-first UI composition
+
+- Official shadcn skill vendored in `.agents/skills/shadcn` (guide, reference rules and scripts); install/update it locally with `npm run skill:shadcn` or `npx skills add shadcn/ui`. Existing UI/UX Pro Max skill remains available. Run `npm run ui:info` to inspect the project config.
+- Official React Bits JellyRadio for theme, language, layout direction, notification/security options and playground state choices. Independent table row selection uses shadcn Checkbox (including indeterminate state).
+- shadcn Field/FieldGroup, InputGroup, Slider, Alert, Empty, Accordion, Collapsible, NativeSelect and Sonner composition replace hand-written equivalents. Existing shadcn Dialog/AlertDialog/Drawer/Popover/Command remain; shared domain wrappers are intentionally retained. Sonner uses the existing appearance store rather than a second theme provider.
+- Preserve official React Bits SpotlightCard, FadeContent, BranchedMenu, GradientBlinds, LineWaves and product-form micro components. No new runtime packages. This remains a mock dashboard.
+- Registry source was imported through GitHub because local network access prevents CLI installation; the skill's text rules are present, decorative asset/eval files were not imported. CI validates build and browser behavior; see Actions for results.

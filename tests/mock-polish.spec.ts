@@ -18,9 +18,9 @@ test('inline price editor persists and can cancel',async({page})=>{
 test('language and dark theme persist across dashboard and auth',async({page},testInfo)=>{
  await page.goto('/#appearance');
  await expect(page.getByRole('heading',{level:1,name:'ظاهر',exact:true})).toBeVisible();
- await page.getByRole('button',{name:'تاریک',exact:true}).click();
+ await page.getByRole('radio',{name:'تاریک',exact:true}).click();
  await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
- await page.getByRole('button',{name:'English',exact:true}).click();
+ await page.getByRole('radio',{name:'English',exact:true}).click();
  await expect(page.locator('html')).toHaveAttribute('lang','en');
  await expect(page.locator('html')).toHaveAttribute('dir','ltr');
  await expect(page.getByRole('heading',{level:1,name:'Appearance',exact:true})).toBeVisible();
@@ -32,7 +32,7 @@ test('language and dark theme persist across dashboard and auth',async({page},te
  await expect(page.getByRole('heading',{name:'Sign in to your account',exact:true})).toBeVisible();
  await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
  await page.screenshot({path:testInfo.outputPath('login-dark-en.png'),fullPage:true,animations:'disabled'});
- await page.getByRole('button',{name:'Switch to Persian',exact:true}).click();
+ await page.getByRole('radio',{name:'فا',exact:true}).click();
  await expect(page.locator('html')).toHaveAttribute('dir','rtl');
  await expect(page.getByRole('heading',{name:'ورود به حساب کاربری',exact:true})).toBeVisible();
 });

@@ -1,6 +1,6 @@
 {
   "name": "dashboard-neo",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -10,7 +10,9 @@
     "skill:layout": "npx skills add https://github.com/nextlevelbuilder/ui-ux-pro-max-skill --skill ui-ux-pro-max",
     "prebuild": "node -e \"require('node:fs').rmSync('.next/dev/types', { recursive: true, force: true })\"",
     "clean": "node -e \"require('node:fs').rmSync('.next', { recursive: true, force: true })\"",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "skill:shadcn": "npx skills add shadcn/ui",
+    "ui:info": "shadcn info --json"
   },
   "dependencies": {
     "next": "16.4.5",

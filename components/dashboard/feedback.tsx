@@ -1,4 +1,6 @@
 'use client';
+import {Alert,AlertTitle,AlertDescription} from '@/components/ui/alert';
+import {Empty,EmptyHeader,EmptyTitle,EmptyDescription,EmptyContent} from '@/components/ui/empty';
 import {useLocale} from '@/lib/i18n';
 import {useState,type ReactNode} from 'react';
 import {AlertDialog,AlertDialogContent,AlertDialogHeader,AlertDialogTitle,AlertDialogDescription,AlertDialogFooter,AlertDialogCancel,AlertDialogAction,AlertDialogTrigger} from '@/components/ui/alert-dialog';
@@ -13,5 +15,7 @@ export function ConfirmAction({label,title,description,onConfirm}:{label:string;
 export function DataState({state,children,onRetry}:{state:'loading'|'empty'|'error'|'ready';children?:ReactNode;onRetry?:()=>void}){
  const {t,n,language,uiDir}=useLocale();
  if(state==='ready')return <>{children}</>;
- return <Panel title={state==='loading'?'در حال دریافت اطلاعات':state==='error'?'خطا در دریافت اطلاعات':'رکوردی وجود ندارد'}>{state==='loading'?<div role="status" aria-busy="true" className="space-y-3">{[1,2,3].map(i=><Skeleton key={i} className="h-10 w-full rounded-lg"/>)}</div>:<div className="space-y-3"><p className="text-sm text-muted-foreground">{t(state==='error'?'دریافت اطلاعات ناموفق بود.':'پس از ثبت اولین رکورد، اطلاعات اینجا نمایش داده می‌شود.')}</p>{onRetry&&<Button onClick={onRetry} variant="outline" className="min-h-11">{t("تلاش مجدد")}</Button>}</div>}</Panel>
+ if(state==='loading')return <Panel title={t('در حال دریافت اطلاعات')}><div role="status" aria-busy="true" className="flex flex-col gap-3">{[1,2,3].map(i=><Skeleton key={i} className="h-10 w-full rounded-lg"/>)}</div></Panel>;
+ if(state==='error')return <Alert variant="destructive"><AlertTitle>{t('خطا در دریافت اطلاعات')}</AlertTitle><AlertDescription>{t('دریافت اطلاعات ناموفق بود.')}{onRetry&&<Button onClick={onRetry} variant="outline" className="min-h-11">{t('تلاش مجدد')}</Button>}</AlertDescription></Alert>;
+ return <Empty><EmptyHeader><EmptyTitle>{t('رکوردی وجود ندارد')}</EmptyTitle><EmptyDescription>{t('پس از ثبت اولین رکورد، اطلاعات اینجا نمایش داده می‌شود.')}</EmptyDescription></EmptyHeader>{onRetry&&<EmptyContent><Button onClick={onRetry} variant="outline" className="min-h-11">{t('تلاش مجدد')}</Button></EmptyContent>}</Empty>
 }

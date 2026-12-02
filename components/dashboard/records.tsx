@@ -2,7 +2,7 @@
 import {useLocale} from '@/lib/i18n';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { DropdownMenu,DropdownMenuTrigger,DropdownMenuContent,DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import { DropdownMenu,DropdownMenuTrigger,DropdownMenuContent,DropdownMenuGroup,DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { Panel,ProductIcon,PersonAvatar,StatusBadge,ViewButton,RecordRow,EmptyState } from './primitives';
 import { DataTable,type Column } from './data-table';
 import { useCatalog,readCatalog,replaceCatalog } from '@/lib/catalog';
@@ -39,7 +39,7 @@ export function ProductList({query='',onOpen,full=false,inventory=false,onAll,on
     {id:'stock',label:'موجودی',value:p=>p.trackStock===false?null:p.stock,edit:{type:'number',min:0,max:1000000000,step:1,enabled:p=>p.trackStock!==false,onSave:(p,v)=>updateCell(p,'stock',v)},align:'end',cell:p=>p.trackStock===false?t('بدون ردیابی'):n(p.stock)},
     {id:'sales',label:'فروش',value:p=>p.sales,align:'end',cell:p=>n(p.sales)},
     {id:'status',label:'وضعیت',value:p=>p.published===false?'پیش‌نویس':'منتشرشده',cell:p=><Badge variant="secondary" className={p.published===false?'status-pending':'status-positive'}>{t(p.published===false?'پیش‌نویس':'منتشرشده')}</Badge>},
-    {id:'action',label:'عملیات',hideable:false,cell:p=><DropdownMenu dir={uiDir}><DropdownMenuTrigger asChild><Button variant="outline" className="rounded-full min-h-11" aria-label={language==='en'?'Actions '+t(p.name):'عملیات '+p.name}>{t("عملیات")}</Button></DropdownMenuTrigger><DropdownMenuContent className="neo-menu"><DropdownMenuItem onSelect={()=>onOpen('product',p.id)}>{t("مشاهده جزئیات")}</DropdownMenuItem>{onEdit&&<DropdownMenuItem onSelect={()=>onEdit(p)}>{t("ویرایش محصول")}</DropdownMenuItem>}<DropdownMenuItem onSelect={()=>changeProducts([p.id],p.published===false?'restore':'archive')}>{t(p.published===false?'انتشار':'بایگانی')}</DropdownMenuItem></DropdownMenuContent></DropdownMenu>}
+    {id:'action',label:'عملیات',hideable:false,cell:p=><DropdownMenu dir={uiDir}><DropdownMenuTrigger asChild><Button variant="outline" className="rounded-full min-h-11" aria-label={language==='en'?'Actions '+t(p.name):'عملیات '+p.name}>{t("عملیات")}</Button></DropdownMenuTrigger><DropdownMenuContent className="neo-menu"><DropdownMenuGroup><DropdownMenuItem onSelect={()=>onOpen('product',p.id)}>{t("مشاهده جزئیات")}</DropdownMenuItem>{onEdit&&<DropdownMenuItem onSelect={()=>onEdit(p)}>{t("ویرایش محصول")}</DropdownMenuItem>}<DropdownMenuItem onSelect={()=>changeProducts([p.id],p.published===false?'restore':'archive')}>{t(p.published===false?'انتشار':'بایگانی')}</DropdownMenuItem></DropdownMenuGroup></DropdownMenuContent></DropdownMenu>}
   ];
   const rows=[...catalog].sort((a,b)=>b.sales-a.sales).slice(0,3).filter(p=>match(p.name+' '+p.id,query));
   return <Panel title={title} action={onAll&&<ViewButton onClick={onAll}>{t("همه")}</ViewButton>}>

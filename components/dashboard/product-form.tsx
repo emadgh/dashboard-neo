@@ -1,4 +1,6 @@
 'use client';
+import {Field as ShadcnField,FieldLabel,FieldDescription,FieldError,FieldGroup} from '@/components/ui/field';
+import {Alert,AlertTitle,AlertDescription} from '@/components/ui/alert';
 import {useLocale} from '@/lib/i18n';
 import { useRef,useState,type FormEvent,type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
@@ -22,12 +24,12 @@ type Errors=Partial<Record<FieldKey,string>>;
 const ids:Record<FieldKey,string>={name:'product-name',sku:'product-sku',category:'product-category'};
 function Field({label,id,children,wide=false,help,error}:{label:string;id:string;children:ReactNode;wide?:boolean;help?:string;error?:string}){
  const {t,n,language,uiDir}=useLocale();
-  return <div className={'form-field '+(wide?'col-span-full':'')}>
-    <Label htmlFor={id} className="text-sm font-medium">{t(label)}</Label>
+  return <ShadcnField className={'form-field '+(wide?'col-span-full':'')} data-invalid={!!error}>
+    <FieldLabel htmlFor={id}>{t(label)}</FieldLabel>
     {children}
-    {help&&<p id={id+'-help'} className="form-helper">{t(help)}</p>}
-    {error&&<p id={id+'-error'} className="field-error" role="alert">{t(error)}</p>}
-  </div>;
+    {help&&<FieldDescription id={id+'-help'}>{t(help)}</FieldDescription>}
+    {error&&<FieldError id={id+'-error'}>{t(error)}</FieldError>}
+  </ShadcnField>;
 }
 function CheckControl({label,checked,onChange}:{label:string;checked:boolean;onChange:(v:boolean)=>void}){
  const {t,n,language,uiDir}=useLocale();
@@ -65,19 +67,19 @@ export function ProductForm({initial,onSaved,onCancel}:{initial?:Product;onSaved
   };
   const errorEntries=(Object.entries(errors) as [FieldKey,string|undefined][]).filter(([,v])=>!!v);
   return <form id="product-create-form" noValidate className="product-section product-form-grid" onSubmit={submit}>
-    {submitted&&(error||errorEntries.length>0)&&<div ref={summary} tabIndex={-1} role="alert" className="col-span-full rounded-2xl bg-[#f3e5e5] px-4 py-3 text-[#962c2c]"><p className="font-medium">{t("اطلاعات نیاز به بررسی دارد.")}</p>{error&&<p className="text-sm mt-1">{error}</p>}{errorEntries.map(([key,message])=><button type="button" className="block text-start underline text-sm mt-1" key={key} onClick={()=>{const el=document.getElementById(ids[key]);(el?.matches('input')?el:el?.querySelector<HTMLElement>('button'))?.focus()}}>{t(message??'')}</button>)}</div>}
+    {submitted&&(error||errorEntries.length>0)&&<Alert ref={summary} tabIndex={-1} variant="destructive" className="col-span-full"><AlertTitle>{t("اطلاعات نیاز به بررسی دارد.")}</AlertTitle><AlertDescription>{error&&<p className="text-sm mt-1">{t(error)}</p>}{errorEntries.map(([key,message])=><button type="button" className="block text-start underline text-sm mt-1" key={key} onClick={()=>{const el=document.getElementById(ids[key]);(el?.matches('input')?el:el?.querySelector<HTMLElement>('button'))?.focus()}}>{t(message??'')}</button>)}</AlertDescription></Alert>}
     <div className="product-form-main">
-      <Panel title={t("اطلاعات محصول")} action={<ClipboardList size={18} className="text-muted-foreground" aria-hidden="true"/>}><div className="form-fields">
+      <Panel title={t("اطلاعات محصول")} action={<ClipboardList size={18} className="text-muted-foreground" aria-hidden="true"/>}><FieldGroup className="form-fields">
         <Field label={t("نام محصول *")} id={ids.name} wide error={errors.name} help={t("نامی واضح و قابل جستجو انتخاب کنید.")}><Input id={ids.name} required aria-invalid={!!errors.name} aria-describedby={ids.name+'-help'+(errors.name?' '+ids.name+'-error':'')} value={name} onChange={e=>{setName(e.target.value);clear('name')}} onBlur={()=>check('name',name)} placeholder={t("مثلاً هدفون بی‌سیم")} maxLength={100} className="h-11"/></Field>
         <Field label={t("کد کالا (SKU) *")} id={ids.sku} error={errors.sku} help={t("شناسه یکتا برای مدیریت موجودی.")}><Input id={ids.sku} dir="ltr" required aria-invalid={!!errors.sku} aria-describedby={ids.sku+'-help'+(errors.sku?' '+ids.sku+'-error':'')} value={sku} onChange={e=>{setSku(e.target.value);clear('sku')}} onBlur={()=>check('sku',sku)} placeholder="SKU-001" maxLength={40} className="h-11 text-start"/></Field>
-        <div className="form-field"><span id="product-category-label" className="text-sm font-medium">{t("دسته‌بندی *")}</span><div id={ids.category} className="form-micro-select" role="group" aria-labelledby="product-category-label" aria-invalid={!!errors.category} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))check('category',category)}}><GlideSelect options={categories} value={category} onChange={v=>{setCategory(v);clear('category')}} placeholder={t("انتخاب دسته‌بندی")} align={uiDir==='rtl'?'right':'left'} size="lg" radius={12} menuWidth={205} accentColor="#1c2a22" surfaceColor="#f4f6f4" highlightColor="#dce2de" textColor="#26342b" ariaLabel="دسته‌بندی محصول (الزامی)" ariaInvalid={!!errors.category} ariaRequired ariaDescribedBy={"product-category-help"+(errors.category?" product-category-error":"")}/></div><p id="product-category-help" className="form-helper">{t("گروه اصلی محصول را مشخص کنید.")}</p>{errors.category&&<p id="product-category-error" className="field-error" role="alert">{errors.category}</p>}</div>
+        <ShadcnField className="form-field" data-invalid={!!errors.category}><FieldLabel id="product-category-label">{t("دسته‌بندی *")}</FieldLabel><div id={ids.category} className="form-micro-select" role="group" aria-labelledby="product-category-label" aria-invalid={!!errors.category} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))check('category',category)}}><GlideSelect options={categories} value={category} onChange={v=>{setCategory(v);clear('category')}} placeholder={t("انتخاب دسته‌بندی")} align={uiDir==='rtl'?'right':'left'} size="lg" radius={12} menuWidth={205} accentColor="#1c2a22" surfaceColor="#f4f6f4" highlightColor="#dce2de" textColor="#26342b" ariaLabel="دسته‌بندی محصول (الزامی)" ariaInvalid={!!errors.category} ariaRequired ariaDescribedBy={"product-category-help"+(errors.category?" product-category-error":"")}/></div><FieldDescription id="product-category-help">{t("گروه اصلی محصول را مشخص کنید.")}</FieldDescription>{errors.category&&<FieldError id="product-category-error">{t(errors.category)}</FieldError>}</ShadcnField>
         <Field label={t("توضیحات محصول")} id="product-description" wide help={language==='en'?n(description.length)+' of 1,500 characters':fa(description.length)+' از '+fa(1500)+' نویسه'}><Textarea id="product-description" aria-describedby="product-description-help" value={description} onChange={e=>setDescription(e.target.value)} placeholder={t("ویژگی‌ها، کاربرد و مشخصات محصول را وارد کنید…")} maxLength={1500} rows={5} className="resize-y min-h-28"/></Field>
-      </div></Panel>
-      <Panel title={t("قیمت و موجودی")} action={<Package size={18} className="text-muted-foreground" aria-hidden="true"/>}><div className="form-fields">
-        <div className="form-field"><ScrubField className="form-scrub" label={t("قیمت فروش (دلار)")} suffix="$" value={price} onChange={v=>setPrice(Math.round(v*100)/100)} min={0} max={1000000} step={0.01} size="lg" accent="#26342b" chipColor="#dce2de" showDelta={false}/><p className="form-helper">{t("مقدار را تایپ کنید یا با ماوس تغییر دهید.")}</p></div>
-        <div className="form-field"><ScrubField className="form-scrub" label={t("تعداد موجودی")} suffix="" value={stock} onChange={v=>setStock(Math.round(v))} min={0} max={1000000} step={1} size="lg" accent="#26342b" chipColor="#dce2de" disabled={!trackStock} showDelta={false}/><p className="form-helper">{t(trackStock?'تعداد قابل فروش در انبار.':'ردیابی موجودی غیرفعال است.')}</p></div>
+      </FieldGroup></Panel>
+      <Panel title={t("قیمت و موجودی")} action={<Package size={18} className="text-muted-foreground" aria-hidden="true"/>}><FieldGroup className="form-fields">
+        <ShadcnField className="form-field"><ScrubField className="form-scrub" label={t("قیمت فروش (دلار)")} suffix="$" value={price} onChange={v=>setPrice(Math.round(v*100)/100)} min={0} max={1000000} step={0.01} size="lg" accent="#26342b" chipColor="#dce2de" showDelta={false}/><p className="form-helper">{t("مقدار را تایپ کنید یا با ماوس تغییر دهید.")}</p></ShadcnField>
+        <ShadcnField className="form-field"><ScrubField className="form-scrub" label={t("تعداد موجودی")} suffix="" value={stock} onChange={v=>setStock(Math.round(v))} min={0} max={1000000} step={1} size="lg" accent="#26342b" chipColor="#dce2de" disabled={!trackStock} showDelta={false}/><p className="form-helper">{t(trackStock?'تعداد قابل فروش در انبار.':'ردیابی موجودی غیرفعال است.')}</p></ShadcnField>
         <div className="col-span-full border-t border-black/10 pt-3"><CheckControl label={t("موجودی این محصول ردیابی شود")} checked={trackStock} onChange={setTrackStock}/></div>
-      </div></Panel>
+      </FieldGroup></Panel>
     </div>
     <div className="product-form-aside">
       <Panel title={t("وضعیت انتشار")}><div className="space-y-3"><div className="flex items-center justify-between flex-wrap gap-3"><StatusMark status={published?'done':'pending'} strike={false} color="#686b69" doneColor="#176449" label={t(published?'آماده انتشار':'پیش‌نویس')}/></div><CheckControl label={t("محصول منتشر شود")} checked={published} onChange={setPublished}/><p className="form-helper">{t("محصول پیش‌نویس در پیش‌نمایش فروشگاه نمایش داده نمی‌شود.")}</p></div></Panel>

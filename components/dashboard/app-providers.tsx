@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,type ReactNode} from 'react';
-import {Toaster} from 'sonner';
+import {Toaster} from '@/components/ui/sonner';
 import {DirectionProvider} from '@/components/ui/direction';
 import {useAppearance,useDark} from '@/lib/appearance';
 export function AppProviders({children}:{children:ReactNode}){

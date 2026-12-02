@@ -1,0 +1,45 @@
+# Dashboard Neo | نقره
+
+داشبورد فروشگاهی فارسی و RTL بر پایه Next.js App Router و TypeScript، با تم Soft Monochrome / Restrained Liquid Glass.
+
+## اجرا
+
+Node.js 20.9 یا بالاتر:
+
+```bash
+npm install
+npm run dev
+```
+
+http://localhost:3000
+
+```bash
+npm run typecheck
+npm run build
+npm start
+```
+
+نسخه اولیه مستقل HTML در `index.html` نگهداری شده است. این فایل آرشیو نسخه پیش از بازطراحی است؛ اجرای نسخه جدید و واقعی React Bits به Next.js نیاز دارد. آن را به عنوان بیلد HTML جدید تلقی نکنید.
+
+## منابع رسمی
+
+- [React Bits](https://reactbits.dev/): GradientBlinds, BranchedMenu, GlassSurface, CountUp, FadeContent. سورس TS/Tailwind رسمی داخل `components/react-bits` نگهداری شده؛ BranchedMenu برای RTL تغییر جزئی در کلاس‌های جهت و نشانگر افشا دارد.
+- [shadcn/ui](https://ui.shadcn.com/): سورس رجیستری رسمی new-york-v4 داخل `components/ui`؛ تنها مسیر importهای رجیستری با alias پروژه جایگزین شده است.
+- Recharts: نمودار مقایسه‌ای با tooltip و محورهای RTL.
+- [Yekan](https://github.com/DediData/Yekan-Font): WOFF2 اصلی با مجوز OFL در مسیر عمومی سایت؛ فونت محلی، بدون CDN.
+- [better-layout](https://github.com/jakubkrehel/skills/tree/main/skills/better-layout): دستورالعمل‌ها در `.agents/skills/better-layout` ذخیره شده‌اند. دستور نصب رسمی اختیاری: `npm run skill:layout`.
+
+## تغییرات چیدمان
+
+- شبکه KPI بر اساس container query و نه صرفاً viewport: ۱، ۲، ۳ و ۵ ستون؛ در چیدمان‌های میانی ردیف نهایی متوازن است.
+- گروه‌بندی با فاصله، هم‌ترازی لبه‌ها، حذف کنترل تکراری انتخاب دوره و استفاده از خواص منطقی RTL.
+- جدول دارای پیمایش افقی محدود به کارت و راهنمای پیمایش در عرض کم؛ Drawer دارای بدنه قابل پیمایش و footer ثابت در جریان.
+- Drawer، صفحه جزئیات و Sidebar از Branch مشترک استفاده می‌کنند.
+- پس‌زمینه از GradientBlinds رسمی با رنگ‌های #f5f5f4 و #686b69 و نور خنثی استفاده می‌کند. در حالت reduced motion و عدم پشتیبانی WebGL2، پس‌زمینه گرادیانی ثابت برقرار می‌ماند.
+- داده‌ها همچنان نمونه هستند؛ Backend وجود ندارد.
+
+## اعتبارسنجی
+
+اصل skill از GitHub خوانده و فایل‌های آن ذخیره شده‌اند. اجرای CLI نصب skill و نصب npm در محیط تهیه تغییرات به علت عدم دسترسی شبکه ممکن نبود. اعتبارسنجی ساختاری و بررسی importها انجام می‌شود؛ اجرای build، typecheck کامل وابسته به npm، تست مرورگر 320px، زوم 200%، RTL/LTR mirror، WebGL و رفتار واقعی Drawer هنوز تأیید نشده‌اند.
+
+Design tokens: `design.md`. مجوزهای کد و فونت در `licenses` و `public/fonts` و `.agents/skills/better-layout` قرار دارند.

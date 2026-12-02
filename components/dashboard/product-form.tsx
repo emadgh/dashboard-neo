@@ -10,7 +10,7 @@ import ScrubField from '@/components/react-bits/scrubfield';
 import SpringCheck from '@/components/react-bits/springcheck';
 import StatusMark from '@/components/react-bits/statusmark';
 import { saveProduct } from '@/lib/catalog';
-import {MediaPicker} from './media-library';
+import {MediaGalleryPicker} from './media-library';
 import {categories as categoryStore} from '@/lib/local-demo';
 import { fa,money,type Product } from '@/lib/data';
 import { ArrowRight,Save,Package,ClipboardList,Info } from 'lucide-react';
@@ -32,7 +32,8 @@ function CheckControl({label,checked,onChange}:{label:string;checked:boolean;onC
 }
 export function ProductForm({initial,onSaved,onCancel}:{initial?:Product;onSaved:(p:Product)=>void;onCancel:()=>void}){
   const categories=categoryStore.useValue().map(c=>({value:c.name,label:c.name}));
-  const [image,setImage]=useState(initial?.image??'');
+  const [images,setImages]=useState<string[]>(initial?.images??(initial?.image?[initial.image]:[]));
+  const image=images[0]??'';
   const [name,setName]=useState(initial?.name??'');
   const [sku,setSku]=useState(initial?.sku??initial?.id??'');
   const [category,setCategory]=useState(initial?.category??'');
@@ -55,7 +56,7 @@ export function ProductForm({initial,onSaved,onCancel}:{initial?:Product;onSaved
     setErrors(next);
     if(Object.values(next).some(Boolean)){focusSummary();return}
     if(!Number.isFinite(price)||price<0||!Number.isInteger(stock)||stock<0){setError('قیمت و موجودی معتبر وارد کنید.');focusSummary();return}
-    const p:Product={id:initial?.id??globalThis.crypto?.randomUUID?.()??'p-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10),name:name.trim(),sku:sku.trim(),category,description:description.trim(),price:Math.round(price*100)/100,stock:trackStock?stock:0,sales:initial?.sales??0,icon:initial?.icon??'',published,trackStock,image};
+    const p:Product={id:initial?.id??globalThis.crypto?.randomUUID?.()??'p-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10),name:name.trim(),sku:sku.trim(),category,description:description.trim(),price:Math.round(price*100)/100,stock:trackStock?stock:0,sales:initial?.sales??0,icon:initial?.icon??'',published,trackStock,image,images};
     try{saveProduct(p);onSaved(p)}catch(err){const message=err instanceof Error?err.message:'ذخیره محصول ناموفق بود.';if(message==='کد کالا تکراری است.')setErrors(prev=>({...prev,sku:message}));else setError(message);focusSummary()}
   };
   const errorEntries=(Object.entries(errors) as [FieldKey,string|undefined][]).filter(([,v])=>!!v);
@@ -76,7 +77,7 @@ export function ProductForm({initial,onSaved,onCancel}:{initial?:Product;onSaved
     </div>
     <div className="product-form-aside">
       <Panel title="وضعیت انتشار"><div className="space-y-3"><div className="flex items-center justify-between flex-wrap gap-3"><StatusMark status={published?'done':'pending'} strike={false} color="#686b69" doneColor="#176449" label={published?'آماده انتشار':'پیش‌نویس'}/></div><CheckControl label="محصول منتشر شود" checked={published} onChange={setPublished}/><p className="form-helper">محصول پیش‌نویس در پیش‌نمایش فروشگاه نمایش داده نمی‌شود.</p></div></Panel>
-      <Panel title="تصویر شاخص"><MediaPicker value={image} onChange={setImage}/></Panel><Panel title="پیش‌نمایش زنده"><div className="space-y-3"><div className="product-preview-art">{image?<img src={image} alt="پیش‌نمایش" className="h-full w-full object-contain rounded-xl"/>:<ProductIcon name=""/>}</div><p className="text-xs text-muted-foreground">{category||'بدون دسته‌بندی'}</p><p className="font-semibold text-lg leading-relaxed break-words">{name.trim()||'نام محصول'}</p><p className="text-xs text-muted-foreground break-all">{sku||'کد کالا'}</p><div className="flex flex-wrap justify-between items-center gap-2"><p className="font-semibold text-lg">{money(price,2)}</p><p className="text-xs text-muted-foreground">{trackStock?fa(stock)+' عدد موجود':'بدون ردیابی موجودی'}</p></div>{description&&<p className="text-sm break-words whitespace-pre-wrap border-t border-black/10 pt-3">{description}</p>}</div></Panel>
+      <Panel title="تصاویر محصول"><MediaGalleryPicker images={images} onChange={setImages}/></Panel><Panel title="پیش‌نمایش زنده"><div className="space-y-3"><div className="product-preview-art">{image?<img src={image} alt="پیش‌نمایش" className="h-full w-full object-contain rounded-xl"/>:<ProductIcon name=""/>}</div><p className="text-xs text-muted-foreground">{category||'بدون دسته‌بندی'}</p><p className="font-semibold text-lg leading-relaxed break-words">{name.trim()||'نام محصول'}</p><p className="text-xs text-muted-foreground break-all">{sku||'کد کالا'}</p><div className="flex flex-wrap justify-between items-center gap-2"><p className="font-semibold text-lg">{money(price,2)}</p><p className="text-xs text-muted-foreground">{trackStock?fa(stock)+' عدد موجود':'بدون ردیابی موجودی'}</p></div>{description&&<p className="text-sm break-words whitespace-pre-wrap border-t border-black/10 pt-3">{description}</p>}</div></Panel>
       <Panel title="محل ذخیره" action={<Info size={16} aria-hidden="true" className="text-muted-foreground"/>}><p className="form-helper">اطلاعات این نسخه فقط در همین مرورگر ذخیره می‌شود.</p></Panel>
     </div>
     <div data-neo-enter className="col-span-full form-actions"><Button type="button" variant="outline" className="rounded-full min-h-11" onClick={onCancel}><ArrowRight size={16}/>انصراف</Button><Button type="submit" className="rounded-full min-h-11"><Save size={16}/>ذخیره محصول</Button></div>

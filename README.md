@@ -98,3 +98,14 @@ See [docs/ui-ux-audit.md](docs/ui-ux-audit.md) for rule-level findings, changes 
 - دیدگاه‌ها، پرداخت‌ها، یکپارچه‌سازی، کاربران، نمایندگان، امنیت، تنظیمات، راهنما و تغییر گذرواژه اکنون محتوای نمونه دارند. جدول‌ها از DataTable مشترک و کارت‌ها از SurfaceCard رسمی Spotlight استفاده می‌کنند. تغییر وضعیت‌ها و تنظیمات موقتی‌اند و با خروج از بخش از بین می‌روند؛ کاتالوگ محصول همچنان ذخیره محلی قبلی را دارد.
 - خروج کاربر به صفحه ورود هدایت می‌کند. تمام عملیات مالی و امنیتی صرفاً نمونه هستند.
 - سورس LineWaves از رجیستری رسمی React Bits وارد شده است، بدون پکیج اضافی. بیلد و تست بصری این نسخه هنوز در محیط تهیه تغییرات اجرا نشده است.
+
+## Neo 1.6 — Starter Kit
+
+- Global command palette (Ctrl/Cmd+K), Sonner feedback and undo, shadcn alert dialogs, loading/error/empty states.
+- Shared advanced DataTable: multi-condition filters, sorting, page size, selection, column order/width/visibility and density preferences, CSV/XLSX/print. Product catalog supports local create/edit/archive/publish/delete and undo. Existing local catalog is migrated on first write. Orders and historic fixture references remain static.
+- Local image library: PNG/JPEG/WebP/GIF up to 1 MiB per file, folder filtering, square crop copy, multiple product images and ordering with first image as cover. Local storage quota applies; no server uploads.
+- Appearance: light/dark/system, card radius, Spotlight intensity, entrance duration/stagger (on subsequent page entrances), direction preference. Text remains Persian. Dark mode and LTR are source-level implementations pending visual QA.
+- Reports, calendar (Gregorian), categories, discounts, profile, notification history, local audit and Component Playground (/components). Local mock data, not live transactions or a tamper-proof audit.
+- Auth demo routes: /login, /register, /forgot-password, /verify-email, /two-factor. Error examples: /403, /500, /maintenance and fallback 404. No production login or permission enforcement.
+- GitHub Actions workflow runs build, typecheck and Playwright smoke tests on desktop/mobile. Local test instructions: npm install; npm run build; npx playwright install chromium; npm run test:e2e.
+- Public fixture API: /api/demo/catalog. See [production boundaries](docs/production-readiness.md). Real database, identity provider, RBAC enforcement, deployment and full translation remain integration tasks.

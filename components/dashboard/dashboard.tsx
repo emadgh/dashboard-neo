@@ -1,7 +1,7 @@
 'use client';
 import { useEffect,useState,useRef,useSyncExternalStore } from 'react';
 import {toast} from 'sonner';
-import {logAction} from '@/lib/local-demo';
+import {logAction,noticeHistory} from '@/lib/local-demo';
 import {CommandPalette} from './command-palette';
 import {ExtraPage} from './extra-pages';
 import { PanelRightClose,LayoutDashboard,ShoppingCart,Package,PackagePlus,Boxes,Users,Star,CreditCard,Plug,Settings,CircleHelp,UserCog,Plus } from 'lucide-react';
@@ -55,7 +55,9 @@ export default function Dashboard(){
   const [query,setQuery]=useState('');
   const [mobile,setMobile]=useState(false);
   const [detail,setDetail]=useState<RecordDetail|null>(null);
-  const [events,setEvents]=useState<Notice[]>(initialNotices);
+  const storedNotices=noticeHistory.useValue();
+  const events:Notice[]=storedNotices??initialNotices;
+  const setEvents=(fn:(prev:Notice[])=>Notice[])=>{try{noticeHistory.write(fn(noticeHistory.read()??initialNotices))}catch{toast.error('ذخیره اعلان‌ها ناموفق بود.')}};
   const catalog=useCatalog();
   const onSelect=(s:string)=>{
     if(!validSections.has(s))return;
@@ -66,6 +68,7 @@ export default function Dashboard(){
   useEffect(()=>{
     if(previousSection.current===section)return;
     previousSection.current=section;
+    if(section!=='product-new')setEditing(null);
     setQuery('');setMobile(false);
     const frame=requestAnimationFrame(()=>{document.getElementById('neo-page-title')?.focus({preventScroll:true});window.scrollTo({top:0,behavior:'auto'})});
     return()=>cancelAnimationFrame(frame);

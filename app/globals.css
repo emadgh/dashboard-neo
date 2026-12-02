@@ -367,3 +367,28 @@ html[lang=en] .metric-value{font-variant-numeric:tabular-nums}
 [data-slot="alert-dialog-content"] [data-slot="alert-dialog-title"]{line-height:1.55}
 [data-slot="alert-dialog-content"] [data-slot="alert-dialog-description"]{line-height:1.75}
 @media(max-width:480px){[data-slot="dialog-content"],[data-slot="alert-dialog-content"]{padding:16px}[data-slot="dialog-content"][data-size="lg"]{padding:12px}}
+
+/* Command palette: header and footer stay in flow; only results scroll. */
+[data-slot="dialog-content"].neo-command-dialog{display:flex;flex-direction:column;gap:12px;padding:16px;max-height:min(560px,calc(100dvh - 32px));overflow:hidden}
+.neo-command-dialog .neo-command-header{display:flex;flex-direction:row;align-items:flex-start;justify-content:space-between;gap:12px;flex-shrink:0;text-align:start;padding:0 0 2px}
+.neo-command-dialog [data-slot="dialog-title"]:not(.sr-only){padding-inline-end:0;font-size:17px;line-height:1.55}
+.neo-command-dialog [data-slot="dialog-description"]{font-size:12px;line-height:1.7;margin-top:3px}
+.neo-command-close{width:36px;height:36px}
+.neo-command-dialog .neo-command-body{height:auto;min-height:0;min-width:0;flex:0 1 auto;gap:8px;overflow:hidden;background:transparent}
+.neo-command-dialog [data-slot="command-input-wrapper"]{display:flex;align-items:center;gap:10px;flex-shrink:0;min-width:0;height:44px;padding-inline:12px;border:1px solid var(--border);border-radius:12px;background:var(--background);transition:border-color 150ms,box-shadow 150ms}
+.neo-command-dialog [data-slot="command-input-wrapper"]:focus-within{border-color:var(--ring);box-shadow:0 0 0 1px var(--ring)}
+.neo-command-dialog [data-slot="command-input-wrapper"]>svg{position:static;transform:none;width:17px;height:17px;flex:0 0 17px;color:var(--muted-foreground);opacity:1;pointer-events:none}
+.neo-command-dialog [data-slot="command-input"]{flex:1;min-width:0;width:0;height:100%;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none!important;outline:none!important;text-align:start;font-size:14px}
+.neo-command-dialog .neo-command-list{min-height:0;max-height:min(320px,42dvh);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--muted-foreground) transparent}
+.neo-command-dialog [data-slot="command-group"]{padding:4px 2px}
+.neo-command-dialog [cmdk-group-heading]{padding:6px 8px;font-size:11px}
+.neo-command-dialog [data-slot="command-item"]{min-height:38px;gap:10px;padding:6px 10px;border-radius:9px;cursor:pointer}
+.neo-command-dialog [data-slot="command-item"]>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.neo-command-dialog .neo-command-footer{display:flex;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;flex-shrink:0;border-top:1px solid var(--border);padding-top:10px}
+.neo-command-hints{display:flex;align-items:center;flex-wrap:wrap;gap:10px;color:var(--muted-foreground);font-size:11px}
+.neo-command-hints>span{display:flex;align-items:center;gap:4px}
+.neo-command-footer kbd{display:inline-flex;align-items:center;justify-content:center;gap:1px;padding:2px 4px;border:1px solid var(--border);border-radius:5px;font:10px/1.3 system-ui,sans-serif}
+.neo-command-footer kbd svg{width:11px;height:11px}
+.neo-command-dismiss{min-height:36px}
+@media(max-width:480px){[data-slot="dialog-content"].neo-command-dialog{padding:12px;gap:10px}.neo-command-dialog [data-slot="command-input"]{font-size:16px}}
+@media(max-height:480px){.neo-command-dialog .neo-command-list{max-height:30dvh}}

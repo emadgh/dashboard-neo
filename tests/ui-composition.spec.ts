@@ -40,3 +40,31 @@ test('command dialog respects compact width and viewport gutters',async({page})=
  await expect(dialog).toBeVisible();
  await expect.poll(async()=>{const box=await dialog.boundingBox();return box?.width??Infinity}).toBeLessThanOrEqual(Math.min(461,(page.viewportSize()?.width??460)-31));
 });
+
+test('command header, search and footer never overlap and results scroll',async({page})=>{
+ await page.goto('/');
+ const trigger=page.getByRole('button',{name:'جستجوی سراسری'});
+ await trigger.click();
+ const dialog=page.getByRole('dialog',{name:'دسترسی سریع'});
+ await expect(dialog.getByRole('heading',{name:'دسترسی سریع'})).toBeVisible();
+ const input=dialog.getByRole('combobox');
+ await expect(input).toBeFocused();
+ const layout=await dialog.evaluate(el=>{
+   const rect=(selector:string)=>el.querySelector(selector)!.getBoundingClientRect();
+   const header=rect('.neo-command-header'),search=rect('[data-slot=command-input-wrapper]'),icon=rect('[data-slot=command-input-wrapper] > svg'),field=rect('[data-slot=command-input]'),list=rect('[data-slot=command-list]'),footer=rect('.neo-command-footer'),close=rect('.neo-command-close');
+   const scroller=el.querySelector('[data-slot=command-list]')!;
+   return {headerEnd:header.bottom,searchStart:search.top,searchEnd:search.bottom,listStart:list.top,listEnd:list.bottom,footerStart:footer.top,closeEnd:close.bottom,iconSeparate:icon.right<=field.left+1||field.right<=icon.left+1,listHeight:list.height,scrollable:scroller.scrollHeight>scroller.clientHeight};
+ });
+ expect(layout.headerEnd).toBeLessThanOrEqual(layout.searchStart+1);
+ expect(layout.closeEnd).toBeLessThanOrEqual(layout.searchStart+1);
+ expect(layout.searchEnd).toBeLessThanOrEqual(layout.listStart+1);
+ expect(layout.listEnd).toBeLessThanOrEqual(layout.footerStart+1);
+ expect(layout.iconSeparate).toBeTruthy();
+ expect(layout.listHeight).toBeLessThanOrEqual(321);
+ expect(layout.scrollable).toBeTruthy();
+ await input.fill('محصولات');
+ await expect(dialog.getByRole('option',{name:'محصولات',exact:true})).toBeVisible();
+ await dialog.locator('.neo-command-dismiss').click();
+ await expect(dialog).not.toBeVisible();
+ await expect(trigger).toBeFocused();
+});

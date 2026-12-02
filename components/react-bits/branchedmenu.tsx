@@ -205,7 +205,7 @@ const BranchedMenu: React.FC<BranchedMenuProps> = ({
               type="button"
               className="branch-group-heading m-0 flex items-center justify-between cursor-pointer border-0 bg-transparent py-[9px] text-start font-medium outline-none [color:var(--bm-muted)] [font-family:inherit] [font-size:calc(var(--bm-font)+1px)] [-webkit-tap-highlight-color:transparent] [transition:color_200ms_ease] group-data-[open]/section:[color:var(--bm-ink)] data-[active]:[color:var(--bm-ink)] hover:[color:var(--bm-ink)]"
               aria-expanded={kids ? isOpen : undefined}
-              aria-current={leafActive ? 'true' : undefined}
+              aria-current={leafActive ? 'page' : undefined}
               data-active={leafActive ? '' : undefined}
               onClick={() => (kids ? toggle(i) : select(leafValue, item))}
             >
@@ -241,6 +241,18 @@ const BranchedMenu: React.FC<BranchedMenuProps> = ({
                             strokeDasharray: length(k),
                             strokeDashoffset: kid.value === active ? 0 : length(k)
                           }}
+                        />
+                      ))}
+                      {/* A small terminal node marks the selected route without covering the branch. */}
+                      {kids.map((kid, k) => (
+                        <circle
+                          key={`node-${kid.value}`}
+                          className="branch-active-node"
+                          data-active={kid.value === active ? '' : undefined}
+                          cx={endX}
+                          cy={rowY(k)}
+                          r={3}
+                          fill="var(--bm-accent)"
                         />
                       ))}
                     </svg>

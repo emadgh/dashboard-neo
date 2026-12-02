@@ -6,6 +6,7 @@ import { Drawer,DrawerContent,DrawerHeader,DrawerTitle,DrawerDescription,DrawerF
 import { Panel,Reveal,SurfaceCard } from './primitives';
 import type { RecordDetail } from '@/lib/data';
 import { PageHeader } from './page-header';
+import { BackgroundMotionButton } from './navbar';
 
 export function DetailBody({detail}:{detail:RecordDetail}){
   return <div className="detail-sections">
@@ -24,5 +25,5 @@ export function RecordDrawer({detail,onClose}:{detail:RecordDetail|null;onClose:
   </DrawerContent></Drawer>;
 }
 export function FullDetail({detail}:{detail:RecordDetail}){
-  return <main className="scene"><Reveal className="mx-auto max-w-4xl"><SurfaceCard enter={false} contentClassName="p-4 sm:p-8 gap-6"><PageHeader title={detail.title} description={detail.subtitle} breadcrumb="فروشگاه / جزئیات" actions={<Button asChild variant="outline" className="rounded-full min-h-11"><Link href="/"><ArrowRight size={15}/>بازگشت به داشبورد</Link></Button>}/><DetailBody detail={detail}/></SurfaceCard></Reveal></main>;
+  return <main id="main-content" tabIndex={-1} className="scene"><Reveal className="mx-auto max-w-4xl"><SurfaceCard enter={false} contentClassName="p-4 sm:p-8 gap-6"><PageHeader title={detail.title} description={detail.subtitle} breadcrumb="فروشگاه / جزئیات" actions={<><BackgroundMotionButton/><Button asChild variant="outline" className="rounded-full min-h-11"><Link href="/"><ArrowRight size={15}/>بازگشت به داشبورد</Link></Button></>}/><DetailBody detail={detail}/></SurfaceCard></Reveal></main>;
 }

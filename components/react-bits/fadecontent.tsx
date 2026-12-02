@@ -231,6 +231,7 @@ const FadeContent = ({
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     let masks: ReturnType<typeof createNoiseMask>[] = [];
     let follow: gsap.core.Tween | null = null;
+    let cleanupFocus: (() => void) | undefined;
 
     const ctx = gsap.context(() => {
       // Dashboard integration: animate individually marked cards, not their layout grids.
@@ -329,6 +330,14 @@ const FadeContent = ({
       reveal(tl, scrubbing ? 0 : Math.max(toSeconds(delay) || 0, 0));
 
       if (trigger === 'mount') {
+        if (targetSelector) {
+          // Keyboard interaction should never be obscured by the entrance timeline.
+          const finishOnFocus = (event: FocusEvent) => {
+            if (event.target instanceof HTMLElement && event.target.matches('button,a,input,select,textarea,[role=combobox],[role=spinbutton],[tabindex="0"]') && tl.progress() < 1) tl.progress(1);
+          };
+          el.addEventListener('focusin', finishOnFocus);
+          cleanupFocus = () => el.removeEventListener('focusin', finishOnFocus);
+        }
         tl.play();
         return;
       }
@@ -397,6 +406,7 @@ const FadeContent = ({
     }, el);
 
     return () => {
+      cleanupFocus?.();
       follow?.kill();
       ctx.revert();
       masks.forEach(mask => mask.remove());

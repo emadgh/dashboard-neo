@@ -22,17 +22,17 @@ export function Reveal({children,className,delay=0}:{children:ReactNode;classNam
 }
 export function Branch(props:BranchedMenuProps){
   const reduced=useReduced();
-  return <BranchedMenu color="#292e2b" accentColor="#101513" lineColor="#8b938f" width={260} rowHeight={42} indent={34} trunk={9} radius={8} fontSize={14} drawDuration={reduced?0:280} foldDuration={reduced?0:220} {...props} className="branch-rtl"/>;
+  return <BranchedMenu color="#292e2b" accentColor="#101513" lineColor="#8b938f" width={260} rowHeight={44} indent={34} trunk={9} radius={8} fontSize={14} drawDuration={reduced?0:280} foldDuration={reduced?0:220} {...props} className="branch-rtl"/>;
 }
 export function SurfaceCard({children,className='',contentClassName='',enter=true}:{children:ReactNode;className?:string;contentClassName?:string;enter?:boolean}){
   return <SpotlightCard data-neo-enter={enter?'':undefined} theme="light" spotlightColor="#85938b" intensity={0.48} borderGlow={0.42} spotlightSize={220} softness={0.86} proximity={0} smoothing={0.4} flare={false} grain={0} className={cn('surface neo-card',className)}><Card className={cn('neo-card-content min-w-0 h-full bg-transparent border-0 shadow-none',contentClassName)}>{children}</Card></SpotlightCard>;
 }
 export function Panel({title,action,children,className='',enter=true}:{title:string;action?:ReactNode;children:ReactNode;className?:string;enter?:boolean}){
-  return <SurfaceCard enter={enter} className={cn("h-full min-w-0",className)} contentClassName="gap-4 py-5"><CardHeader className="panel-head px-4 sm:px-5"><CardTitle className="text-base font-semibold leading-relaxed">{title}</CardTitle>{action}</CardHeader><CardContent className="min-w-0 px-4 sm:px-5">{children}</CardContent></SurfaceCard>;
+  return <SurfaceCard enter={enter} className={cn("h-full min-w-0",className)} contentClassName="gap-4 py-5"><CardHeader className="panel-head px-4 sm:px-5"><CardTitle role="heading" aria-level={2} className="text-base font-semibold leading-relaxed">{title}</CardTitle>{action}</CardHeader><CardContent className="min-w-0 px-4 sm:px-5">{children}</CardContent></SurfaceCard>;
 }
 export function Change({value}:{value:number}){
   const up=value>=0;
-  return <Badge variant="secondary" className={`rounded-full border-0 ${up?'status-positive':'status-negative'}`}>{up?<ArrowUpRight size={13}/>:<ArrowDownRight size={13}/>}<span dir="ltr" className="numerals">{fa(Math.abs(value),Number.isInteger(value)?0:(String(value).split('.')[1]?.length??0))}٪</span></Badge>;
+  return <Badge variant="secondary" className={`rounded-full border-0 ${up?'status-positive':'status-negative'}`}>{up?<ArrowUpRight size={13} aria-hidden="true"/>:<ArrowDownRight size={13} aria-hidden="true"/>}<span className="sr-only">{up?"افزایش":"کاهش"}</span><span dir="ltr" className="numerals">{fa(Math.abs(value),Number.isInteger(value)?0:(String(value).split('.')[1]?.length??0))}٪</span></Badge>;
 }
 export function MetricNumber({value,digits,delay=0}:{value:number;digits:number;delay?:number}){
   const reduced=useReduced();
@@ -53,9 +53,9 @@ export function PersonAvatar({initials}:{initials:string}){
   return <Avatar className="size-11 shrink-0"><AvatarFallback className="bg-[#d6dad7] text-[#37403a] text-xs">{initials}</AvatarFallback></Avatar>;
 }
 export function ViewButton({onClick,children='مشاهده'}:{onClick:()=>void;children?:ReactNode}){
-  return <Button size="sm" variant="outline" className="rounded-full bg-white/45 text-xs shadow-none whitespace-normal h-auto min-h-9" onClick={onClick}>{children}<ArrowLeft className="size-3 rtl:rotate-0 ltr:rotate-180"/></Button>;
+  return <Button size="sm" variant="outline" className="rounded-full bg-white/45 text-xs shadow-none whitespace-normal h-auto min-h-11" onClick={onClick}>{children}<ArrowLeft className="size-3 rtl:rotate-0 ltr:rotate-180"/></Button>;
 }
-export function EmptyState(){return <p className="text-muted-foreground text-center py-6" role="status">نتیجه‌ای یافت نشد.</p>}
+export function EmptyState({onReset}:{onReset?:()=>void}={}){return <div className="text-muted-foreground text-center py-6 space-y-3"><p>نتیجه‌ای یافت نشد. عبارت جستجو یا فیلترها را بررسی کنید.</p>{onReset&&<Button variant="outline" className="rounded-full min-h-11" onClick={onReset}>پاک کردن فیلترهای جدول</Button>}</div>}
 
 export function RecordRow({icon,title,description,actions}:{icon:ReactNode;title:ReactNode;description?:ReactNode;actions:ReactNode}){
   return <div className="record-row"><div className="record-ident">{icon}<div className="min-w-0"><div className="font-medium text-sm break-words">{title}</div>{description&&<div className="text-xs text-muted-foreground mt-1 break-words">{description}</div>}</div></div><div className="record-meta">{actions}</div></div>;

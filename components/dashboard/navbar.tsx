@@ -1,12 +1,12 @@
 'use client';
 import { useState } from 'react';
-import { Bell,ChevronDown,ShoppingCart,Package,Users,Shield,CreditCard,Settings,KeyRound,Globe,Building2,LogOut,Check,Search,Menu } from 'lucide-react';
+import { Bell,ChevronDown,ShoppingCart,Package,Users,Shield,CreditCard,Settings,KeyRound,Globe,Building2,LogOut,Check,Search,Menu,Pause,Play,X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
 import { Popover,PopoverContent,PopoverTrigger } from '@/components/ui/popover';
 import { DropdownMenu,DropdownMenuContent,DropdownMenuGroup,DropdownMenuItem,DropdownMenuLabel,DropdownMenuSeparator,DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { PersonAvatar } from './primitives';
+import { PersonAvatar,useReduced } from './primitives';
+import { useBackgroundPaused,setBackgroundPaused } from '@/lib/ui-preferences';
 import { fa } from '@/lib/data';
 
 const eventTypes={
@@ -27,24 +27,30 @@ export const initialNotices:Notice[]=[
 export function Notifications({events,onRead,onAllRead,onSelect}:{events:Notice[];onRead:(id:string)=>void;onAllRead:()=>void;onSelect:(s:string)=>void}){
   const [open,setOpen]=useState(false);
   const unread=events.filter(e=>!e.read).length;
-  return <Popover open={open} onOpenChange={setOpen}><PopoverTrigger asChild><Button variant="outline" size="icon" className="relative rounded-full size-11 shrink-0 bg-white/45" aria-label={`اعلان‌ها، ${fa(unread)} خوانده‌نشده`}><Bell size={18}/>{unread>0&&<span className="absolute -top-1 -end-1 size-4 rounded-full bg-[#39483f] border border-white text-white text-[10px] grid place-items-center">{fa(unread)}</span>}</Button></PopoverTrigger>
+  return <Popover open={open} onOpenChange={setOpen}><PopoverTrigger asChild><Button variant="outline" size="icon" className="relative rounded-full size-11 shrink-0 bg-white/45" aria-label={`اعلان‌ها، ${fa(unread)} خوانده‌نشده`}><Bell size={18}/>{unread>0&&<span className="absolute -top-1 -end-1 min-w-5 h-5 px-1 rounded-full bg-[#39483f] border border-white text-white text-[10px] grid place-items-center">{fa(Math.min(unread,99))}{unread>99?"+":""}</span>}</Button></PopoverTrigger>
     <PopoverContent dir="rtl" side="bottom" align="end" sideOffset={10} className="neo-menu w-[min(360px,calc(100vw-24px))] p-0 gap-0">
-      <div className="flex items-center justify-between flex-wrap gap-2 p-4 border-b border-black/5"><div><p className="font-semibold">آخرین رویدادها</p><p className="text-xs text-muted-foreground mt-1">{fa(unread)} اعلان خوانده‌نشده</p></div><Button size="sm" variant="ghost" disabled={!unread} onClick={onAllRead} className="text-xs rounded-full"><Check size={14}/>خواندن همه</Button></div>
-      <div className="max-h-[min(440px,65dvh)] overflow-y-auto p-2" role="list">{events.map(e=>{const t=eventTypes[e.type];const Icon=t.icon;return <div role="listitem" key={e.id}><button type="button" className="w-full text-start rounded-xl flex items-start gap-3 p-3 hover:bg-white/70 focus-visible:bg-white/70" onClick={()=>{onRead(e.id);setOpen(false);onSelect(e.section)}}><span className={'shrink-0 size-9 rounded-xl grid place-items-center '+t.tone}><Icon size={17}/></span><span className="min-w-0 flex-1"><span className="flex items-center flex-wrap gap-2"><span className="font-medium">{e.title}</span>{!e.read&&<span className="size-1.5 rounded-full bg-[#39483f]" aria-label="خوانده نشده"/>}</span><span className="block text-xs text-muted-foreground mt-1 break-words leading-relaxed">{e.description}</span><span className="block text-[11px] text-muted-foreground mt-2">{t.label} · {e.time}</span></span></button></div>})}</div>
+      <div className="flex items-center justify-between flex-wrap gap-2 p-4 border-b border-black/5"><div><p className="font-semibold">آخرین رویدادها</p><p className="text-xs text-muted-foreground mt-1"><span role="status" aria-atomic="true">{fa(unread)} اعلان خوانده‌نشده</span></p></div><Button size="sm" variant="ghost" disabled={!unread} onClick={onAllRead} className="text-xs rounded-full min-h-11"><Check size={14}/>خواندن همه</Button></div>
+      <div className="max-h-[min(440px,65dvh)] overflow-y-auto p-2" role="list">{events.map(e=>{const t=eventTypes[e.type];const Icon=t.icon;return <div role="listitem" key={e.id}><button type="button" className="w-full text-start rounded-xl flex items-start gap-3 p-3 hover:bg-white/70 focus-visible:bg-white/70" onClick={()=>{onRead(e.id);setOpen(false);onSelect(e.section)}}><span className={'shrink-0 size-9 rounded-xl grid place-items-center '+t.tone}><Icon size={17}/></span><span className="min-w-0 flex-1"><span className="flex items-center flex-wrap gap-2"><span className="font-medium">{e.title}</span>{!e.read&&<span className="size-1.5 rounded-full bg-[#39483f]" aria-label="خوانده نشده"/>}</span><span className="block text-xs text-muted-foreground mt-1 break-words leading-relaxed">{e.description}</span><span className="block text-xs text-muted-foreground mt-2">{t.label} · {e.time}</span></span></button></div>})}</div>
     </PopoverContent>
   </Popover>;
 }
 const accountItems=[{value:'storefront',label:'نمایش سایت',icon:Globe},{value:'agents',label:'پنل نمایندگان',icon:Building2},{value:'settings',label:'تنظیمات',icon:Settings},{value:'password',label:'تغییر گذرواژه',icon:KeyRound},{value:'security',label:'امنیت',icon:Shield}];
 export function AccountMenu({onSelect}:{onSelect:(s:string)=>void}){
   return <DropdownMenu dir="rtl"><DropdownMenuTrigger asChild><Button variant="ghost" className="rounded-full h-auto min-h-11 px-2 gap-2 hover:bg-white/60" aria-label="منوی حساب مدیر فروشگاه"><PersonAvatar initials="م ف"/><span className="header-account-name text-start min-w-0"><span className="block font-medium text-sm">مدیر فروشگاه</span><span className="block text-xs text-muted-foreground">حساب مدیریت</span></span><ChevronDown size={14} className="text-muted-foreground"/></Button></DropdownMenuTrigger>
-    <DropdownMenuContent dir="rtl" align="end" sideOffset={10} className="neo-menu min-w-52 p-2"><DropdownMenuLabel className="px-3 py-2">حساب کاربری</DropdownMenuLabel><DropdownMenuSeparator/><DropdownMenuGroup>{accountItems.map(({value,label,icon:Icon})=><DropdownMenuItem key={value} onSelect={()=>onSelect(value)} className="rounded-lg gap-3 min-h-10"><Icon size={17}/>{label}</DropdownMenuItem>)}</DropdownMenuGroup><DropdownMenuSeparator/><DropdownMenuItem onSelect={()=>onSelect('logout')} className="rounded-lg min-h-10 gap-3 text-destructive focus:text-destructive"><LogOut size={17}/>خروج</DropdownMenuItem></DropdownMenuContent>
+    <DropdownMenuContent dir="rtl" align="end" sideOffset={10} className="neo-menu min-w-52 p-2"><DropdownMenuLabel className="px-3 py-2">حساب کاربری</DropdownMenuLabel><DropdownMenuSeparator/><DropdownMenuGroup>{accountItems.map(({value,label,icon:Icon})=><DropdownMenuItem key={value} onSelect={()=>onSelect(value)} className="rounded-lg gap-3 min-h-11"><Icon size={17}/>{label}</DropdownMenuItem>)}</DropdownMenuGroup><DropdownMenuSeparator/><DropdownMenuItem onSelect={()=>onSelect('logout')} className="rounded-lg min-h-11 gap-3 text-destructive focus:text-destructive"><LogOut size={17}/>خروج</DropdownMenuItem></DropdownMenuContent>
   </DropdownMenu>;
 }
-export function Navbar({query,onQuery,onMenu,onSelect,events,onRead,onAllRead}:{query:string;onQuery:(q:string)=>void;onMenu:()=>void;onSelect:(s:string)=>void;events:Notice[];onRead:(id:string)=>void;onAllRead:()=>void}){
+export function BackgroundMotionButton(){
+  const paused=useBackgroundPaused();
+  const reduced=useReduced();
+  return reduced?null:<Button variant="ghost" size="icon" className="rounded-full size-11 shrink-0" aria-label="توقف حرکت پس‌زمینه" aria-pressed={paused} title={paused?'ادامه حرکت پس‌زمینه':'توقف حرکت پس‌زمینه'} onClick={()=>setBackgroundPaused(!paused)}>{paused?<Play size={17} aria-hidden="true"/>:<Pause size={17} aria-hidden="true"/>}</Button>;
+}
+export function Navbar({searchEnabled=true,query,onQuery,onMenu,onSelect,events,onRead,onAllRead}:{searchEnabled?:boolean;query:string;onQuery:(q:string)=>void;onMenu:()=>void;onSelect:(s:string)=>void;events:Notice[];onRead:(id:string)=>void;onAllRead:()=>void}){
   return <header className="header-bar">
     <Button variant="outline" size="icon" className="mobile-nav-trigger rounded-full size-11 shrink-0" onClick={onMenu} aria-label="باز کردن منو"><Menu size={18}/></Button>
-    <div className="search-box"><Search className="size-4 text-muted-foreground"/><Input aria-label="جستجو در رکوردها" value={query} onChange={e=>onQuery(e.target.value)} placeholder="جستجوی محصول، مشتری یا سفارش…" className="rounded-full ps-10 bg-white/50 h-11 shadow-none"/></div>
+    {searchEnabled&&<div className="search-box"><Search aria-hidden="true" className="size-4 text-muted-foreground"/><Input aria-label="جستجو در رکوردهای این بخش" value={query} onChange={e=>onQuery(e.target.value)} placeholder="جستجو در رکوردها…" className="rounded-full ps-10 pe-12 bg-white/70 h-11 shadow-none"/>{query&&<Button variant="ghost" size="icon" className="search-clear absolute end-0 top-0 rounded-full size-11" aria-label="پاک کردن جستجو" onClick={()=>onQuery('')}><X size={16} aria-hidden="true"/></Button>}</div>}
     <div className="flex-1"/>
+    <BackgroundMotionButton/>
     <Notifications events={events} onRead={onRead} onAllRead={onAllRead} onSelect={onSelect}/>
     <AccountMenu onSelect={onSelect}/>
   </header>;

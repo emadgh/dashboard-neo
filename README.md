@@ -85,3 +85,7 @@ python .agents/skills/ui-ux-pro-max/scripts/search.py "accessible form" --stack 
 راهنمای UI/UX Pro Max، مراجع و داده‌های UX، motion و stack از GitHub خوانده و برای اصلاحات استفاده شدند. مجموعه اجرایی رسمی به‌صورت مستقیم از GitHub وارد شد (نه با CLI نصب). جستجوی Python در محیط تهیه تغییرات اجرا نشده است. اجرای CLI نصب skill و نصب npm در این محیط به علت عدم دسترسی شبکه ممکن نبود. اعتبارسنجی ساختاری و بررسی importها انجام می‌شود؛ اجرای build، typecheck کامل وابسته به npm، تست مرورگر 320px، زوم 200%، RTL/LTR mirror، WebGL و رفتار واقعی Drawer هنوز تأیید نشده‌اند.
 
 Design tokens: `design.md`. مجوزهای کد و فونت در `licenses` و `public/fonts` و `.agents/skills/ui-ux-pro-max` قرار دارند.
+
+## UI/UX Pro Max audit — 1.4.0
+
+See [docs/ui-ux-audit.md](docs/ui-ux-audit.md) for rule-level findings, changes and browser QA still required. Existing design.md remains authoritative. No new UI packages were added.

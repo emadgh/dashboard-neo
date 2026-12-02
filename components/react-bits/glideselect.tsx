@@ -31,6 +31,9 @@ export interface GlideSelectProps {
   rememberPosition?: boolean;
   disabled?: boolean;
   ariaLabel?: string;
+  ariaInvalid?: boolean;
+  ariaRequired?: boolean;
+  ariaDescribedBy?: string;
   className?: string;
 }
 
@@ -39,7 +42,7 @@ type Phase = 'closed' | 'open' | 'closing';
 const SIZES: Record<string, { chip: number; row: number; font: number }> = {
   sm: { chip: 28, row: 26, font: 12 },
   md: { chip: 32, row: 30, font: 13 },
-  lg: { chip: 44, row: 40, font: 14 }
+  lg: { chip: 44, row: 44, font: 14 }
 };
 const PAD = 4;
 const GAP = 1;
@@ -80,6 +83,9 @@ const GlideSelect: React.FC<GlideSelectProps> = ({
   rememberPosition = true,
   disabled = false,
   ariaLabel = 'Select',
+  ariaInvalid,
+  ariaRequired,
+  ariaDescribedBy,
   className = ''
 }) => {
   const items = options.map(norm);
@@ -295,6 +301,9 @@ const GlideSelect: React.FC<GlideSelectProps> = ({
         aria-controls={`${id}-list`}
         aria-activedescendant={active !== null ? `${id}-${active}` : undefined}
         aria-label={ariaLabel}
+        aria-invalid={ariaInvalid || undefined}
+        aria-required={ariaRequired || undefined}
+        aria-describedby={ariaDescribedBy}
         disabled={disabled}
         className="group/trigger relative m-0 inline-flex cursor-pointer touch-manipulation items-center gap-1.5 border-0 pr-2 pl-2.5 leading-none font-medium outline-none select-none [-webkit-tap-highlight-color:transparent] [font-family:inherit] [height:var(--gs-chip)] [border-radius:var(--gs-inner-radius)] [background:var(--gs-surface)] [color:var(--gs-text)] [font-size:var(--gs-font)] [transition:background-color_100ms_ease,transform_160ms_cubic-bezier(0.23,1,0.32,1)] disabled:cursor-default enabled:active:scale-[0.97] motion-reduce:enabled:active:scale-100 motion-reduce:[transition:background-color_100ms_ease] aria-expanded:[background:color-mix(in_srgb,var(--gs-highlight)_60%,var(--gs-surface))] [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:[background:color-mix(in_srgb,var(--gs-highlight)_60%,var(--gs-surface))]"
         onPointerDown={e => {

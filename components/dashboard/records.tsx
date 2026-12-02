@@ -24,18 +24,18 @@ export function ProductList({query='',onOpen,full=false,inventory=false,onAll}:{
   const catalog=useCatalog();
   const title=inventory?'موجودی محصولات':full?'محصولات':'پرفروش‌ترین محصولات';
   const cols:Column<Product>[]=[
-    {id:'product',label:'محصول',value:p=>p.name,hideable:false,cell:p=><div className="flex items-center gap-2"><ProductIcon name={p.icon}/><Button variant="link" className="p-0 text-foreground" onClick={()=>onOpen('product',p.id)}>{p.name}</Button></div>},
+    {id:'product',label:'محصول',value:p=>p.name,hideable:false,cell:p=><div className="flex items-center gap-2"><ProductIcon name={p.icon}/><Button variant="link" className="p-0 text-foreground min-h-11 h-auto whitespace-normal text-start break-words" onClick={()=>onOpen('product',p.id)}>{p.name}</Button></div>},
     {id:'id',label:'شناسه',value:p=>p.sku??p.id,cell:p=><bdi dir="ltr">{p.sku??p.id}</bdi>},
     {id:'category',label:'دسته‌بندی',value:p=>p.category??'—'},
     {id:'price',label:'قیمت',value:p=>p.price,align:'end',cell:p=>money(p.price,Number.isInteger(p.price)?0:2)},
-    {id:'stock',label:'موجودی',value:p=>p.stock,align:'end',cell:p=>fa(p.stock)},
+    {id:'stock',label:'موجودی',value:p=>p.trackStock===false?null:p.stock,align:'end',cell:p=>p.trackStock===false?'بدون ردیابی':fa(p.stock)},
     {id:'sales',label:'فروش',value:p=>p.sales,align:'end',cell:p=>fa(p.sales)},
     {id:'status',label:'وضعیت',value:p=>p.published===false?'پیش‌نویس':'منتشرشده',cell:p=><Badge variant="secondary" className={p.published===false?'status-pending':'status-positive'}>{p.published===false?'پیش‌نویس':'منتشرشده'}</Badge>},
     {id:'action',label:'جزئیات',hideable:false,cell:p=><ViewButton onClick={()=>onOpen('product',p.id)}/>}
   ];
   const rows=[...catalog].sort((a,b)=>b.sales-a.sales).slice(0,3).filter(p=>match(p.name+' '+p.id,query));
   return <Panel title={title} action={onAll&&<ViewButton onClick={onAll}>همه</ViewButton>}>
-    {full?<DataTable rows={catalog} columns={cols} rowKey={p=>p.id} query={query} label={title}/>:<div className="record-list">{rows.map(p=><RecordRow key={p.id} icon={<ProductIcon name={p.icon}/>} title={<Button variant="link" className="h-auto p-0 text-foreground font-medium whitespace-normal text-start" onClick={()=>onOpen('product',p.id)}>{p.name}</Button>} description={<>شناسه: <bdi dir="ltr">{p.id}</bdi></>} actions={<Badge variant="secondary" className="rounded-full bg-[#dfe2e0] text-xs">{fa(p.sales)} فروش</Badge>}/>)}{!rows.length&&<EmptyState/>}</div>}
+    {full?<DataTable rows={catalog} columns={cols} rowKey={p=>p.id} query={query} label={title}/>:<div className="record-list">{rows.map(p=><RecordRow key={p.id} icon={<ProductIcon name={p.icon}/>} title={<Button variant="link" className="h-auto min-h-11 p-0 text-foreground font-medium whitespace-normal text-start break-words" onClick={()=>onOpen('product',p.id)}>{p.name}</Button>} description={<>شناسه: <bdi dir="ltr">{p.id}</bdi></>} actions={<Badge variant="secondary" className="rounded-full bg-[#dfe2e0] text-xs">{fa(p.sales)} فروش</Badge>}/>)}{!rows.length&&<EmptyState/>}</div>}
   </Panel>;
 }
 export function CustomerList({query='',onOpen,full=false,onAll}:{query?:string;onOpen:OpenRecord;full?:boolean;onAll?:()=>void}){

@@ -28,6 +28,7 @@ export interface BranchedMenuProps {
   items?: BranchedMenuItem[];
   defaultOpen?: number | number[];
   defaultActive?: string;
+  activeValue?: string;
   onSelect?: (value: string, item: BranchedMenuChild | BranchedMenuItem) => void;
   onToggle?: (index: number, open: boolean) => void;
   color?: string;
@@ -76,6 +77,7 @@ const BranchedMenu: React.FC<BranchedMenuProps> = ({
   items = DEFAULT_ITEMS,
   defaultOpen = 0,
   defaultActive = '',
+  activeValue,
   onSelect,
   onToggle,
   color = '#f5f5f5',
@@ -93,7 +95,7 @@ const BranchedMenu: React.FC<BranchedMenuProps> = ({
   className = ''
 }) => {
   const [open, setOpen] = useState<Set<number>>(() => toSet(defaultOpen));
-  const [active, setActive] = useState(() => {
+  const [innerActive, setActive] = useState(() => {
     if (defaultActive) return defaultActive;
     const first = items.find((it, i) => it.children && toSet(defaultOpen).has(i));
     return first?.children?.[0]?.value ?? '';
@@ -104,8 +106,12 @@ const BranchedMenu: React.FC<BranchedMenuProps> = ({
   const latest = useRef<{ onSelect?: BranchedMenuProps['onSelect']; onToggle?: BranchedMenuProps['onToggle'] }>({});
   latest.current = { onSelect, onToggle };
 
+  const active = activeValue ?? innerActive;
   const activeSection = items.findIndex(it => it.children?.some(kid => kid.value === active));
   const markerShown = activeSection >= 0 && open.has(activeSection);
+  useLayoutEffect(() => {
+    if (activeSection >= 0) setOpen(prev => prev.has(activeSection) ? prev : new Set([...prev, activeSection]));
+  }, [activeSection, activeValue]);
   useLayoutEffect(() => {
     const place = (glide: boolean) => {
       const m = markerRef.current;
@@ -170,7 +176,7 @@ const BranchedMenu: React.FC<BranchedMenuProps> = ({
           '--bm-indent': `${indent}px`,
           '--bm-line-w': lineWidth,
           '--bm-draw': `${drawDuration}ms`,
-          '--bm-muted': `color-mix(in srgb, ${color} 55%, transparent)`,
+          '--bm-muted': `color-mix(in srgb, ${color} 82%, transparent)`,
           '--bm-fold': `${foldDuration}ms`
         } as CSSProperties
       }
@@ -197,13 +203,13 @@ const BranchedMenu: React.FC<BranchedMenuProps> = ({
                 heads.current[i] = el;
               }}
               type="button"
-              className="m-0 block cursor-pointer border-0 bg-transparent py-[9px] text-start font-medium outline-none [color:var(--bm-muted)] [font-family:inherit] [font-size:calc(var(--bm-font)+1px)] [-webkit-tap-highlight-color:transparent] [transition:color_200ms_ease] group-data-[open]/section:[color:var(--bm-ink)] data-[active]:[color:var(--bm-ink)] hover:[color:var(--bm-ink)]"
+              className="branch-group-heading m-0 flex items-center justify-between cursor-pointer border-0 bg-transparent py-[9px] text-start font-medium outline-none [color:var(--bm-muted)] [font-family:inherit] [font-size:calc(var(--bm-font)+1px)] [-webkit-tap-highlight-color:transparent] [transition:color_200ms_ease] group-data-[open]/section:[color:var(--bm-ink)] data-[active]:[color:var(--bm-ink)] hover:[color:var(--bm-ink)]"
               aria-expanded={kids ? isOpen : undefined}
               aria-current={leafActive ? 'true' : undefined}
               data-active={leafActive ? '' : undefined}
               onClick={() => (kids ? toggle(i) : select(leafValue, item))}
             >
-              {item.label}{kids && <span aria-hidden="true" className="ms-2 inline-block">{isOpen ? "−" : "+"}</span>}
+              {item.label}{kids && <span aria-hidden="true" className="ms-2 inline-block">{isOpen ? "⌄" : "‹"}</span>}
             </button>
             {kids ? (
               <div className="grid [grid-template-rows:0fr] [transition:grid-template-rows_var(--bm-fold)_cubic-bezier(0.23,1,0.32,1)] group-data-[open]/section:[grid-template-rows:1fr] motion-reduce:transition-none">
@@ -242,8 +248,8 @@ const BranchedMenu: React.FC<BranchedMenuProps> = ({
                       <button
                         key={kid.value}
                         type="button"
-                        className="m-0 box-border flex w-full cursor-pointer items-center gap-2 border-0 bg-transparent py-0 pe-0 text-start outline-none [height:var(--bm-row)] [padding-inline-start:var(--bm-indent)] [color:var(--bm-muted)] [font-family:inherit] [-webkit-tap-highlight-color:transparent] [transition:color_200ms_ease] hover:[color:var(--bm-ink)] data-[active]:font-medium data-[active]:[color:var(--bm-accent)]"
-                        aria-current={kid.value === active ? 'true' : undefined}
+                        className="branch-child m-0 box-border flex w-full cursor-pointer items-center gap-2 border-0 bg-transparent py-0 pe-0 text-start outline-none [height:var(--bm-row)] [padding-inline-start:var(--bm-indent)] [color:var(--bm-muted)] [font-family:inherit] [-webkit-tap-highlight-color:transparent] [transition:color_200ms_ease] hover:[color:var(--bm-ink)] data-[active]:font-medium data-[active]:[color:var(--bm-accent)]"
+                        aria-current={kid.value === active ? 'page' : undefined}
                         data-active={kid.value === active ? '' : undefined}
                         tabIndex={isOpen ? 0 : -1}
                         onClick={() => select(kid.value, kid)}

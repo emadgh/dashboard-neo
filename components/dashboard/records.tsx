@@ -1,33 +1,52 @@
 'use client';
-import { Table,TableBody,TableCell,TableHead,TableHeader,TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Panel,ProductIcon,PersonAvatar,StatusBadge,ViewButton,RecordRow,EmptyState } from './primitives';
-import { products,customers,orders,productById,customerById,fa,money,type Kind } from '@/lib/data';
+import { DataTable,type Column } from './data-table';
+import { useCatalog } from '@/lib/catalog';
+import { customers,orders,productById,customerById,fa,money,statuses,type Kind,type Product } from '@/lib/data';
 export type OpenRecord=(kind:Kind,id:string)=>void;
 const match=(text:string,q:string)=>text.toLocaleLowerCase().includes(q.trim().toLocaleLowerCase());
-
+type Order=typeof orders[number];
+type Customer=typeof customers[number];
 export function Orders({query='',onOpen,onAll}:{query?:string;onOpen:OpenRecord;onAll?:()=>void}){
-  const rows=orders.filter(o=>match(`${o.id} ${productById(o.productId)?.name} ${customerById(o.customerId)?.name}`,query));
-  return <Panel title="سفارش‌های اخیر" action={onAll&&<ViewButton onClick={onAll}>همه سفارش‌ها</ViewButton>}>
-    <p className="table-hint text-xs text-muted-foreground mb-2">برای مشاهده ستون‌های بیشتر، جدول را به صورت افقی پیمایش کنید.</p>
-    <div className="table-scroll [&>[data-slot=table-container]]:overflow-visible" role="region" aria-label="جدول سفارش‌ها" tabIndex={0}>
-      <Table><TableHeader><TableRow>{['محصول','مشتری','شناسه سفارش','تاریخ','وضعیت','جزئیات'].map(h=><TableHead className="text-start text-xs text-muted-foreground" key={h}>{h}</TableHead>)}</TableRow></TableHeader><TableBody>
-      {rows.map(o=>{const p=productById(o.productId);return <TableRow key={o.id}><TableCell><div className="flex items-center gap-2"><ProductIcon name={p?.icon??''}/><span className="whitespace-nowrap">{p?.name}</span></div></TableCell><TableCell className="whitespace-nowrap">{customerById(o.customerId)?.name}</TableCell><TableCell className="text-end text-muted-foreground numerals"><bdi dir="ltr">#{o.id}</bdi></TableCell><TableCell className="whitespace-nowrap text-muted-foreground">{o.date}</TableCell><TableCell><StatusBadge status={o.status}/></TableCell><TableCell><ViewButton onClick={()=>onOpen('order',o.id)}>جزئیات</ViewButton></TableCell></TableRow>})}
-      {!rows.length&&<TableRow><TableCell colSpan={6}><EmptyState/></TableCell></TableRow>}
-      </TableBody></Table>
-    </div>
-  </Panel>;
+  const cols:Column<Order>[]=[
+    {id:'product',label:'محصول',value:o=>productById(o.productId)?.name,hideable:false,cell:o=><div className="flex items-center gap-2"><ProductIcon name={productById(o.productId)?.icon??''}/><span>{productById(o.productId)?.name}</span></div>},
+    {id:'customer',label:'مشتری',value:o=>customerById(o.customerId)?.name},
+    {id:'id',label:'شناسه سفارش',value:o=>o.id,align:'end',cell:o=><bdi dir="ltr">#{o.id}</bdi>},
+    {id:'date',label:'تاریخ',value:o=>o.date},
+    {id:'status',label:'وضعیت',value:o=>statuses[o.status].label,cell:o=><StatusBadge status={o.status}/>},
+    {id:'action',label:'جزئیات',hideable:false,cell:o=><ViewButton onClick={()=>onOpen('order',o.id)}>جزئیات</ViewButton>}
+  ];
+  return <Panel title={onAll?'سفارش‌های اخیر':'سفارش‌ها'} action={onAll&&<ViewButton onClick={onAll}>همه سفارش‌ها</ViewButton>}><DataTable rows={orders} columns={cols} rowKey={o=>o.id} query={query} label="سفارش‌ها"/></Panel>;
 }
 export function ProductList({query='',onOpen,full=false,inventory=false,onAll}:{query?:string;onOpen:OpenRecord;full?:boolean;inventory?:boolean;onAll?:()=>void}){
-  const rows=(full?products:products.slice(0,3)).filter(p=>match(p.name+' '+p.id,query));
-  return <Panel title={inventory?'موجودی محصولات':full?'محصولات':'پرفروش‌ترین محصولات'} action={onAll&&<ViewButton onClick={onAll}>همه</ViewButton>}>
-    <div className="record-list">{rows.map(p=><RecordRow key={p.id} icon={<ProductIcon name={p.icon}/>} title={<Button variant="link" className="h-auto p-0 text-foreground font-medium whitespace-normal text-start underline-offset-4" onClick={()=>onOpen('product',p.id)}>{p.name}</Button>} description={<>شناسه: <bdi dir="ltr">{p.id}</bdi></>} actions={<>{full&&!inventory&&<span className="text-xs">{money(p.price)}</span>}<Badge variant="secondary" className="rounded-full bg-[#dfe2e0] text-xs">{fa(inventory?p.stock:p.sales)} {inventory?'موجود':'فروش'}</Badge>{full&&<ViewButton onClick={()=>onOpen('product',p.id)}/>}</>}/>)}{!rows.length&&<EmptyState/>}</div>
+  const catalog=useCatalog();
+  const title=inventory?'موجودی محصولات':full?'محصولات':'پرفروش‌ترین محصولات';
+  const cols:Column<Product>[]=[
+    {id:'product',label:'محصول',value:p=>p.name,hideable:false,cell:p=><div className="flex items-center gap-2"><ProductIcon name={p.icon}/><Button variant="link" className="p-0 text-foreground" onClick={()=>onOpen('product',p.id)}>{p.name}</Button></div>},
+    {id:'id',label:'شناسه',value:p=>p.sku??p.id,cell:p=><bdi dir="ltr">{p.sku??p.id}</bdi>},
+    {id:'category',label:'دسته‌بندی',value:p=>p.category??'—'},
+    {id:'price',label:'قیمت',value:p=>p.price,align:'end',cell:p=>money(p.price,Number.isInteger(p.price)?0:2)},
+    {id:'stock',label:'موجودی',value:p=>p.stock,align:'end',cell:p=>fa(p.stock)},
+    {id:'sales',label:'فروش',value:p=>p.sales,align:'end',cell:p=>fa(p.sales)},
+    {id:'status',label:'وضعیت',value:p=>p.published===false?'پیش‌نویس':'منتشرشده',cell:p=><Badge variant="secondary" className={p.published===false?'status-pending':'status-positive'}>{p.published===false?'پیش‌نویس':'منتشرشده'}</Badge>},
+    {id:'action',label:'جزئیات',hideable:false,cell:p=><ViewButton onClick={()=>onOpen('product',p.id)}/>}
+  ];
+  const rows=[...catalog].sort((a,b)=>b.sales-a.sales).slice(0,3).filter(p=>match(p.name+' '+p.id,query));
+  return <Panel title={title} action={onAll&&<ViewButton onClick={onAll}>همه</ViewButton>}>
+    {full?<DataTable rows={catalog} columns={cols} rowKey={p=>p.id} query={query} label={title}/>:<div className="record-list">{rows.map(p=><RecordRow key={p.id} icon={<ProductIcon name={p.icon}/>} title={<Button variant="link" className="h-auto p-0 text-foreground font-medium whitespace-normal text-start" onClick={()=>onOpen('product',p.id)}>{p.name}</Button>} description={<>شناسه: <bdi dir="ltr">{p.id}</bdi></>} actions={<Badge variant="secondary" className="rounded-full bg-[#dfe2e0] text-xs">{fa(p.sales)} فروش</Badge>}/>)}{!rows.length&&<EmptyState/>}</div>}
   </Panel>;
 }
 export function CustomerList({query='',onOpen,full=false,onAll}:{query?:string;onOpen:OpenRecord;full?:boolean;onAll?:()=>void}){
-  const rows=(full?customers:customers.slice(0,3)).filter(c=>match(c.name,query));
+  const cols:Column<Customer>[]=[
+    {id:'name',label:'مشتری',value:c=>c.name,hideable:false,cell:c=><div className="flex items-center gap-2"><PersonAvatar initials={c.initials}/>{c.name}</div>},
+    {id:'id',label:'شناسه',value:c=>c.id},
+    {id:'orders',label:'سفارش‌ها',value:c=>c.orders,align:'end',cell:c=>fa(c.orders)},
+    {id:'action',label:'جزئیات',hideable:false,cell:c=><ViewButton onClick={()=>onOpen('customer',c.id)}/>}
+  ];
+  const rows=[...customers].sort((a,b)=>b.orders-a.orders).slice(0,3).filter(c=>match(c.name,query));
   return <Panel title={full?'مشتریان':'مشتریان برتر هفته'} action={onAll&&<ViewButton onClick={onAll}>همه</ViewButton>}>
-    <div className="record-list">{rows.map(c=><RecordRow key={c.id} icon={<PersonAvatar initials={c.initials}/>} title={c.name} description={fa(c.orders)+' سفارش'} actions={<ViewButton onClick={()=>onOpen('customer',c.id)}/>}/>)}{!rows.length&&<EmptyState/>}</div>
+    {full?<DataTable rows={customers} columns={cols} rowKey={c=>c.id} query={query} label="مشتریان"/>:<div className="record-list">{rows.map(c=><RecordRow key={c.id} icon={<PersonAvatar initials={c.initials}/>} title={c.name} description={fa(c.orders)+' سفارش'} actions={<ViewButton onClick={()=>onOpen('customer',c.id)}/>}/>)}{!rows.length&&<EmptyState/>}</div>}
   </Panel>;
 }

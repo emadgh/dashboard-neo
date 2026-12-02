@@ -1,16 +1,17 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight,ExternalLink } from 'lucide-react';
+import { ArrowRight,ExternalLink,ClipboardList,Info,Activity } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Drawer,DrawerContent,DrawerHeader,DrawerTitle,DrawerDescription,DrawerFooter,DrawerClose } from '@/components/ui/drawer';
-import { Branch,Panel,Reveal } from './primitives';
+import { Branch,Panel,Reveal,SurfaceCard } from './primitives';
 import type { RecordDetail } from '@/lib/data';
-const sections=[{label:'اطلاعات رکورد',children:[{value:'overview',label:'نمای کلی'},{value:'fields',label:'مشخصات'},{value:'activity',label:'فعالیت‌ها'}]}];
+import { PageHeader } from './page-header';
+const sections=[{label:'اطلاعات رکورد',children:[{value:'overview',label:'نمای کلی',icon:<Info size={16}/>},{value:'fields',label:'مشخصات',icon:<ClipboardList size={16}/>},{value:'activity',label:'فعالیت‌ها',icon:<Activity size={16}/>}]}];
 
 export function DetailBody({detail}:{detail:RecordDetail}){
   const [tab,setTab]=useState('overview');
-  return <div className="detail-container"><div className="detail-layout"><div className="surface p-4"><Branch items={sections} defaultActive="overview" defaultOpen={0} onSelect={setTab}/></div><Reveal key={tab} className="min-w-0"><Panel title={tab==='activity'?'فعالیت‌ها':tab==='fields'?'مشخصات':'نمای کلی'}>
+  return <div className="detail-container"><div className="detail-layout"><SurfaceCard contentClassName="p-4"><Branch items={sections} activeValue={tab} defaultActive="overview" defaultOpen={0} onSelect={setTab}/></SurfaceCard><Reveal key={tab} className="min-w-0"><Panel title={tab==='activity'?'فعالیت‌ها':tab==='fields'?'مشخصات':'نمای کلی'}>
     {tab!=='activity'&&<dl className="detail-fields">{detail.fields.map(f=><div key={f.label} className="detail-field"><dt className="text-muted-foreground">{f.label}</dt><dd className="font-medium text-end">{f.value}</dd></div>)}</dl>}
     {tab!=='fields'&&<div className={tab==='overview'?'space-y-2 mt-6':'space-y-2'}>{detail.activity.map(a=><p key={a} className="text-sm text-muted-foreground">• {a}</p>)}</div>}
   </Panel></Reveal></div></div>;
@@ -22,5 +23,5 @@ export function RecordDrawer({detail,onClose}:{detail:RecordDetail|null;onClose:
   </DrawerContent></Drawer>;
 }
 export function FullDetail({detail}:{detail:RecordDetail}){
-  return <main className="scene"><div className="surface mx-auto max-w-4xl p-4 sm:p-8"><Button asChild variant="outline" className="rounded-full mb-6 min-h-10"><Link href="/"><ArrowRight size={15}/>بازگشت به داشبورد</Link></Button><h1 className="text-2xl font-semibold mb-2 break-words">{detail.title}</h1><p className="text-muted-foreground mb-6">{detail.subtitle}</p><DetailBody detail={detail}/></div></main>;
+  return <main className="scene"><SurfaceCard className="mx-auto max-w-4xl" contentClassName="p-4 sm:p-8 gap-6"><PageHeader title={detail.title} description={detail.subtitle} breadcrumb="فروشگاه / جزئیات" actions={<Button asChild variant="outline" className="rounded-full min-h-10"><Link href="/"><ArrowRight size={15}/>بازگشت به داشبورد</Link></Button>}/><DetailBody detail={detail}/></SurfaceCard></main>;
 }

@@ -9,6 +9,8 @@ import { ArrowDownRight,ArrowUpRight,Backpack,Droplet,Footprints,Headphones,Smar
 import BranchedMenu,{type BranchedMenuProps} from '@/components/react-bits/branchedmenu';
 import CountUp from '@/components/react-bits/countup';
 import FadeContent from '@/components/react-bits/fadecontent';
+import SpotlightCard from '@/components/react-bits/spotlightcard';
+import { cn } from '@/lib/utils';
 import { fa,statuses,type Status } from '@/lib/data';
 
 const subscribe=(cb:()=>void)=>{const m=window.matchMedia('(prefers-reduced-motion: reduce)');m.addEventListener('change',cb);return()=>m.removeEventListener('change',cb)};
@@ -20,10 +22,13 @@ export function Reveal({children,className,delay=0}:{children:ReactNode;classNam
 }
 export function Branch(props:BranchedMenuProps){
   const reduced=useReduced();
-  return <BranchedMenu color="#343836" accentColor="#0a0a0a" lineColor="#a7ada9" width={240} rowHeight={42} indent={32} trunk={8} radius={8} fontSize={14} drawDuration={reduced?0:280} foldDuration={reduced?0:220} {...props} className="branch-rtl"/>;
+  return <BranchedMenu color="#292e2b" accentColor="#101513" lineColor="#8b938f" width={260} rowHeight={42} indent={34} trunk={9} radius={8} fontSize={14} drawDuration={reduced?0:280} foldDuration={reduced?0:220} {...props} className="branch-rtl"/>;
+}
+export function SurfaceCard({children,className='',contentClassName=''}:{children:ReactNode;className?:string;contentClassName?:string}){
+  return <SpotlightCard theme="light" spotlightColor="#ffffff" intensity={0.45} borderGlow={0.35} spotlightSize={240} softness={0.8} flare={false} grain={0} className={cn('surface neo-card',className)}><Card className={cn('neo-card-content min-w-0 h-full bg-transparent border-0 shadow-none',contentClassName)}>{children}</Card></SpotlightCard>;
 }
 export function Panel({title,action,children,className=''}:{title:string;action?:ReactNode;children:ReactNode;className?:string}){
-  return <Card className={`surface h-full min-w-0 gap-4 py-5 ${className}`}><CardHeader className="panel-head px-4 sm:px-5"><CardTitle className="text-base font-semibold leading-relaxed">{title}</CardTitle>{action}</CardHeader><CardContent className="min-w-0 px-4 sm:px-5">{children}</CardContent></Card>;
+  return <SurfaceCard className={cn("h-full min-w-0",className)} contentClassName="gap-4 py-5"><CardHeader className="panel-head px-4 sm:px-5"><CardTitle className="text-base font-semibold leading-relaxed">{title}</CardTitle>{action}</CardHeader><CardContent className="min-w-0 px-4 sm:px-5">{children}</CardContent></SurfaceCard>;
 }
 export function Change({value}:{value:number}){
   const up=value>=0;

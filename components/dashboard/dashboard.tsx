@@ -1,5 +1,9 @@
 'use client';
 import { useEffect,useState,useRef,useSyncExternalStore } from 'react';
+import {toast} from 'sonner';
+import {logAction} from '@/lib/local-demo';
+import {CommandPalette} from './command-palette';
+import {ExtraPage} from './extra-pages';
 import { PanelRightClose,LayoutDashboard,ShoppingCart,Package,PackagePlus,Boxes,Users,Star,CreditCard,Plug,Settings,CircleHelp,UserCog,Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CardContent } from '@/components/ui/card';
@@ -25,6 +29,7 @@ const navIcons={dashboard:LayoutDashboard,orders:ShoppingCart,products:Package,'
 const navItems=navigation.map(g=>({...g,children:g.children.map(c=>{const Icon=navIcons[c.value as keyof typeof navIcons]??Package;return {...c,icon:<Icon size={17}/>}})}));
 const accountSections=['storefront','settings','password','security','logout'];
 const adminSections=new Set(['reviews','payments','integrations','users','agents']);
+const extraSections=new Set(['profile','appearance','reports','calendar','categories','coupons','media','notifications','activity','playground']);
 const validSections=new Set(Object.keys(labels));
 const sectionSnapshot=()=>{const value=window.location.hash.slice(1);return validSections.has(value)?value:'dashboard'};
 const subscribeSection=(notify:()=>void)=>{window.addEventListener('popstate',notify);window.addEventListener('hashchange',notify);window.addEventListener('neo:section',notify);return()=>{window.removeEventListener('popstate',notify);window.removeEventListener('hashchange',notify);window.removeEventListener('neo:section',notify)}};
@@ -32,7 +37,7 @@ const recordSections=new Set(['dashboard','orders','products','inventory','custo
 const periods:Record<string,{title:string;factor:number}>={year:{title:'سال گذشته (نمونه)',factor:1},month:{title:'ماه جاری (نمونه)',factor:.22},all:{title:'تمام دوره‌ها (نمونه)',factor:1.75}};
 
 function Nav({section,onSelect}:{section:string;onSelect:(s:string)=>void}){
-  return <Branch items={navItems} defaultOpen={[0,1,2]} defaultActive="dashboard" activeValue={section} onSelect={onSelect}/>;
+  return <Branch items={navItems} defaultOpen={[0,1,2,3]} defaultActive="dashboard" activeValue={section} onSelect={onSelect}/>;
 }
 function Metrics({factor}:{factor:number}){
   return <div className="metric-grid">{metrics.map((m,i)=>{
@@ -45,7 +50,7 @@ export default function Dashboard(){
   const section=useSyncExternalStore(subscribeSection,sectionSnapshot,()=>'dashboard');
   const previousSection=useRef(section);
   const opener=useRef<HTMLElement|null>(null);
-  const [feedback,setFeedback]=useState('');
+  const [editing,setEditing]=useState<Product|null>(null);
   const [period,setPeriod]=useState('year');
   const [query,setQuery]=useState('');
   const [mobile,setMobile]=useState(false);
@@ -54,6 +59,7 @@ export default function Dashboard(){
   const catalog=useCatalog();
   const onSelect=(s:string)=>{
     if(!validSections.has(s))return;
+    if(s!=='product-new')setEditing(null);
     if(s!==section){window.history.pushState(null,'',s==='dashboard'?window.location.pathname+window.location.search:'#'+s);window.dispatchEvent(new Event('neo:section'))}
     setQuery('');setMobile(false);
   };
@@ -66,29 +72,30 @@ export default function Dashboard(){
   },[section]);
   const onOpen=(kind:Kind,id:string)=>{opener.current=document.activeElement instanceof HTMLElement?document.activeElement:null;setDetail(getDetail(kind,id,catalog)??null)};
   const closeDetail=()=>{setDetail(null);requestAnimationFrame(()=>{if(opener.current?.isConnected)opener.current.focus({preventScroll:true})})};
+  const onEdit=(p:Product)=>{setEditing(p);onSelect('product-new')};
   const onSaved=(p:Product)=>{
     setEvents(prev=>[{id:'product-'+p.id,type:'inventory',title:'محصول جدید ثبت شد',description:p.name,time:'همین حالا',read:false,section:'products'},...prev]);
-    setFeedback('محصول «'+p.name+'» با موفقیت در این مرورگر ذخیره شد.');
+    logAction(editing?'ویرایش محصول':'ثبت محصول',p.name);setEditing(null);toast.success('محصول «'+p.name+'» ذخیره شد.');
     onSelect('products');
   };
   const factor=periods[period].factor;
   return <SidebarProvider defaultOpen={true}><div className="scene"><div className="workspace">
-    <Sidebar side="right" collapsible="none" className="desktop-sidebar side-panel !w-full px-4 py-5"><SidebarHeader className="p-2 mb-4"><Brand/></SidebarHeader><SidebarContent className="overflow-visible"><Nav section={section} onSelect={onSelect}/></SidebarContent><SidebarFooter className="mt-auto p-2 text-xs text-muted-foreground">نسخه نمایشی · ۱٫۵</SidebarFooter></Sidebar>
-    <main id="main-content" tabIndex={-1} className="main-content"><Navbar searchEnabled={recordSections.has(section)} query={query} onQuery={setQuery} onMenu={()=>setMobile(true)} onSelect={onSelect} events={events} onRead={id=>setEvents(prev=>prev.map(n=>n.id===id?{...n,read:true}:n))} onAllRead={()=>setEvents(prev=>prev.map(n=>({...n,read:true})))}/>
-    <div role="status" aria-live="polite" aria-atomic="true" className={feedback&&section==='products'?"neo-success-notice":"sr-only"}>{feedback&&section==='products'?<><span>{feedback}</span><Button variant="ghost" size="sm" onClick={()=>setFeedback('')} className="rounded-full min-h-11">بستن پیام</Button></>:null}</div>
+    <Sidebar side="right" collapsible="none" className="desktop-sidebar side-panel !w-full px-4 py-5"><SidebarHeader className="p-2 mb-4"><Brand/></SidebarHeader><SidebarContent className="overflow-visible"><Nav section={section} onSelect={onSelect}/></SidebarContent><SidebarFooter className="mt-auto p-2 text-xs text-muted-foreground">نسخه نمایشی · ۱٫۶</SidebarFooter></Sidebar>
+    <main id="main-content" tabIndex={-1} className="main-content"><Navbar quickAction={<CommandPalette labels={labels} onSelect={onSelect} onOpen={onOpen}/>} searchEnabled={recordSections.has(section)} query={query} onQuery={setQuery} onMenu={()=>setMobile(true)} onSelect={onSelect} events={events} onRead={id=>setEvents(prev=>prev.map(n=>n.id===id?{...n,read:true}:n))} onAllRead={()=>setEvents(prev=>prev.map(n=>({...n,read:true})))}/>
     <Reveal key={section+(section==='dashboard'&&query.trim()?'-search':'')} className="content-body">
-      <PageHeader title={section==='dashboard'?'خوش آمدید، مدیر فروشگاه!':labels[section as keyof typeof labels]??'فروشگاه'} breadcrumb={'فروشگاه / '+(labels[section as keyof typeof labels]??'مدیریت')} description={section==='dashboard'?'نمای کلی فروشگاه · داده‌های نمایشی':section==='product-new'?'اطلاعات محصول، قیمت و وضعیت انتشار را وارد کنید.':'مدیریت و بررسی اطلاعات فروشگاه'} actions={section==='dashboard'?<>
+      <PageHeader title={section==='product-new'&&editing?'ویرایش محصول':section==='dashboard'?'خوش آمدید، مدیر فروشگاه!':labels[section as keyof typeof labels]??'فروشگاه'} breadcrumb={'فروشگاه / '+(labels[section as keyof typeof labels]??'مدیریت')} description={section==='dashboard'?'نمای کلی فروشگاه · داده‌های نمایشی':section==='product-new'?'اطلاعات محصول، قیمت و وضعیت انتشار را وارد کنید.':'مدیریت و بررسی اطلاعات فروشگاه'} actions={section==='dashboard'?<>
         <Select dir="rtl" value={period} onValueChange={setPeriod}><SelectTrigger aria-label="دوره گزارش فروشگاه" className="rounded-full bg-primary text-primary-foreground min-h-11 h-auto w-auto max-w-full px-4 shadow-none"><SelectValue/></SelectTrigger><SelectContent className="neo-menu">{Object.entries(periods).map(([v,p])=><SelectItem key={v} value={v}>{p.title}</SelectItem>)}</SelectContent></Select>
-      </>:section==='products'||section==='inventory'?<Button onClick={()=>onSelect('product-new')} className="rounded-full min-h-11"><Plus size={17}/>ثبت محصول</Button>:section==='product-new'?<Button variant="outline" onClick={()=>onSelect('products')} className="rounded-full min-h-11">بازگشت به محصولات</Button>:undefined}/>
+      </>:section==='products'||section==='inventory'?<Button onClick={()=>{setEditing(null);onSelect('product-new')}} className="rounded-full min-h-11"><Plus size={17}/>ثبت محصول</Button>:section==='product-new'?<Button variant="outline" onClick={()=>onSelect('products')} className="rounded-full min-h-11">بازگشت به محصولات</Button>:undefined}/>
       {section==='dashboard'&&!query.trim()&&<><Metrics factor={factor}/><div className="summary-grid"><SummaryChart factor={factor}/><ProductList onOpen={onOpen} onAll={()=>onSelect('products')}/></div><div className="summary-grid"><Orders onOpen={onOpen} onAll={()=>onSelect('orders')}/><CustomerList onOpen={onOpen} onAll={()=>onSelect('customers')}/></div></>}
       {section==='dashboard'&&query.trim()&&<><Orders query={query} onOpen={onOpen}/><ProductList query={query} full onOpen={onOpen}/><CustomerList query={query} full onOpen={onOpen}/></>}
       {section==='orders'&&<Orders query={query} onOpen={onOpen}/>}
-      {(section==='products'||section==='inventory')&&<ProductList query={query} full inventory={section==='inventory'} onOpen={onOpen}/>}
+      {(section==='products'||section==='inventory')&&<ProductList query={query} full inventory={section==='inventory'} onOpen={onOpen} onEdit={onEdit}/>}
       {section==='customers'&&<CustomerList query={query} full onOpen={onOpen}/>}
-      {section==='product-new'&&<ProductForm onSaved={onSaved} onCancel={()=>onSelect('products')}/>}
+      {section==='product-new'&&<ProductForm key={editing?.id??'new'} initial={editing??undefined} onSaved={onSaved} onCancel={()=>{setEditing(null);onSelect('products')}}/>}
       {accountSections.includes(section)&&<AccountPage key={section} section={section} onSelect={onSelect}/>}
       {adminSections.has(section)&&<AdminRecords key={section} section={section as DemoSection}/>}
       {section==='help'&&<HelpPage onSelect={onSelect}/>}
+      {extraSections.has(section)&&<ExtraPage key={section} section={section} events={events} onReadAll={()=>setEvents(prev=>prev.map(n=>({...n,read:true})))} onRead={id=>setEvents(prev=>prev.map(n=>n.id===id?{...n,read:true}:n))}/>}
 
     </Reveal></main>
   </div></div>

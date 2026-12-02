@@ -1,59 +1,52 @@
 'use client';
-import { useMemo,useState,type ReactNode } from 'react';
-import { ArrowDown,ArrowUp,ArrowUpDown,Columns3,ListFilter,Search,X } from 'lucide-react';
-import { Table,TableBody,TableCell,TableHead,TableHeader,TableRow,TableCaption } from '@/components/ui/table';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { DropdownMenu,DropdownMenuCheckboxItem,DropdownMenuContent,DropdownMenuLabel,DropdownMenuSeparator,DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Select,SelectContent,SelectItem,SelectTrigger,SelectValue } from '@/components/ui/select';
-import { EmptyState } from './primitives';
-import { fa } from '@/lib/data';
-import { cn } from '@/lib/utils';
-
-type Value=string|number|boolean|null|undefined;
-export type Column<T>={id:string;label:string;value?:(row:T)=>Value;cell?:(row:T)=>ReactNode;sortable?:boolean;hideable?:boolean;filterable?:boolean;align?:'start'|'end'};
-const normalize=(value:Value)=>String(value??'').normalize('NFKC').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[۰-۹]/g,c=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c))).replace(/[٠-٩]/g,c=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))).toLocaleLowerCase('fa');
-const collator=new Intl.Collator('fa',{numeric:true,sensitivity:'base'});
-const compare=(a:Value,b:Value)=>typeof a==='number'&&typeof b==='number'?a-b:collator.compare(normalize(a),normalize(b));
-
-export function DataTable<T>({rows,columns,rowKey,query='',label}:{rows:readonly T[];columns:readonly Column<T>[];rowKey:(row:T)=>string;query?:string;label:string}){
-  const [sort,setSort]=useState<{id:string;direction:'asc'|'desc'}|null>(null);
-  const [hidden,setHidden]=useState<string[]>([]);
-  const [search,setSearch]=useState('');
-  const [filterColumn,setFilterColumn]=useState('all');
-  const [filterValue,setFilterValue]=useState('all');
-  const [page,setPage]=useState(0);
-  const pageSize=10;
-  const visible=columns.filter(c=>!hidden.includes(c.id));
-  const searchable=columns.filter(c=>c.value&&c.filterable!==false);
-  const chosen=searchable.find(c=>c.id===filterColumn);
-  const filterOptions=useMemo(()=>chosen?.value?[...new Map(rows.map(r=>{const v=chosen.value!(r);return [normalize(v),v] as const})).entries()].filter(([k])=>k!=='').sort((a,b)=>compare(a[1],b[1])):[],[rows,chosen]);
-  const filtered=useMemo(()=>{
-    const q=normalize(query).trim(),local=normalize(search).trim();
-    const matching=(row:T,term:string)=>!term||searchable.some(c=>normalize(c.value!(row)).includes(term));
-    const result=rows.filter(r=>matching(r,q)&&matching(r,local)&&(!chosen||filterValue==='all'||normalize(chosen.value!(r))===filterValue.slice(2)));
-    const sorted=columns.find(c=>c.id===sort?.id);
-    if(sorted?.value&&sort)result.sort((a,b)=>compare(sorted.value!(a),sorted.value!(b))*(sort.direction==='asc'?1:-1));
-    return result;
-  },[rows,columns,searchable,query,search,chosen,filterValue,sort]);
-  const pageCount=Math.max(1,Math.ceil(filtered.length/pageSize));
-  const currentPage=Math.min(page,pageCount-1);
-  const pageRows=filtered.slice(currentPage*pageSize,(currentPage+1)*pageSize);
-  const cycle=(id:string)=>{setPage(0);setSort(prev=>prev?.id===id?prev.direction==='asc'?{id,direction:'desc'}:null:{id,direction:'asc'})};
-  const reset=()=>{setPage(0);setSearch('');setFilterColumn('all');setFilterValue('all');setSort(null);setHidden([])};
-  return <div className="min-w-0">
-    <div className="table-toolbar">
-      <div className="table-search relative"><Search className="absolute start-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground"/><Input aria-label={'جستجو در '+label} placeholder="جستجو در جدول…" value={search} onChange={e=>{setSearch(e.target.value);setPage(0)}} className="rounded-full bg-white/50 ps-9 h-11 shadow-none"/></div>
-      <Select dir="rtl" value={filterColumn} onValueChange={v=>{setFilterColumn(v);setFilterValue('all');setPage(0)}}><SelectTrigger className="rounded-full bg-white/45 h-11 min-w-0 max-w-full w-auto" aria-label="انتخاب ستون فیلتر"><ListFilter className="size-4"/><SelectValue/></SelectTrigger><SelectContent className="neo-menu"><SelectItem value="all">فیلتر ستون</SelectItem>{searchable.map(c=><SelectItem key={c.id} value={c.id}>{c.label}</SelectItem>)}</SelectContent></Select>
-      {chosen&&<Select dir="rtl" value={filterValue} onValueChange={v=>{setFilterValue(v);setPage(0)}}><SelectTrigger aria-label="مقدار فیلتر" className="rounded-full bg-white/45 min-h-11 max-w-full w-auto"><SelectValue/></SelectTrigger><SelectContent className="neo-menu"><SelectItem value="all">همه مقادیر</SelectItem>{filterOptions.map(([k,v])=><SelectItem key={k} value={'v:'+k}>{String(v)}</SelectItem>)}</SelectContent></Select>}
-      <DropdownMenu dir="rtl"><DropdownMenuTrigger asChild><Button variant="outline" className="rounded-full bg-white/45 h-11 shadow-none"><Columns3 size={15}/>ستون‌ها</Button></DropdownMenuTrigger><DropdownMenuContent className="neo-menu" align="end"><DropdownMenuLabel>نمایش ستون‌ها</DropdownMenuLabel><DropdownMenuSeparator/>{columns.filter(c=>c.hideable!==false).map(c=><DropdownMenuCheckboxItem key={c.id} checked={!hidden.includes(c.id)} disabled={!hidden.includes(c.id)&&visible.length===1} onSelect={e=>e.preventDefault()} onCheckedChange={v=>setHidden(prev=>v?prev.filter(id=>id!==c.id):[...prev,c.id])}>{c.label}</DropdownMenuCheckboxItem>)}</DropdownMenuContent></DropdownMenu>
-      {(search||filterColumn!=='all'||sort||hidden.length>0)&&<Button size="icon" variant="outline" aria-label="پاک کردن تنظیمات جدول" className="rounded-full h-11 w-11" onClick={reset}><X size={15}/></Button>}
-    </div>
-    <div className="flex items-center justify-between flex-wrap gap-2 text-xs text-muted-foreground mb-2"><span role="status">{fa(filtered.length)} از {fa(rows.length)} رکورد</span><span className="table-hint">برای ستون‌های بیشتر، جدول را افقی پیمایش کنید.</span></div>
-    <div className="table-scroll" role="region" aria-label={label} tabIndex={0}>
-      <Table><TableCaption className="sr-only">{label}</TableCaption><TableHeader><TableRow>{visible.map(c=>{const selected=sort?.id===c.id;const sortable=!!c.value&&c.sortable!==false;const Icon=selected?(sort.direction==='asc'?ArrowUp:ArrowDown):ArrowUpDown;return <TableHead key={c.id} scope="col" aria-sort={sortable?(selected?(sort.direction==='asc'?'ascending':'descending'):'none'):undefined} className={cn(c.align==='end'?'text-end':'text-start','text-xs')}>{sortable?<Button variant="ghost" size="sm" onClick={()=>cycle(c.id)} className="h-11 px-1 -mx-1 font-medium hover:bg-white/60 rounded-md">{c.label}<Icon size={13} className={selected?'opacity-100':'opacity-50'}/></Button>:c.label}</TableHead>})}</TableRow></TableHeader>
-      <TableBody>{pageRows.map(row=><TableRow key={rowKey(row)}>{visible.map(c=><TableCell key={c.id} className={cn(c.align==='end'?'text-end numerals':'text-start')}>{c.cell?c.cell(row):String(c.value?.(row)??'—')}</TableCell>)}</TableRow>)}{!filtered.length&&<TableRow><TableCell colSpan={Math.max(1,visible.length)}><EmptyState onReset={search||filterColumn!=='all'?reset:undefined}/></TableCell></TableRow>}</TableBody></Table>
-    </div>
-    {pageCount>1&&<div className="flex items-center justify-between flex-wrap gap-2 mt-4"><Button variant="outline" className="rounded-full min-h-11" disabled={currentPage===0} onClick={()=>setPage(currentPage-1)}>قبلی</Button><span className="text-sm text-muted-foreground" role="status">صفحه {fa(currentPage+1)} از {fa(pageCount)}</span><Button variant="outline" className="rounded-full min-h-11" disabled={currentPage>=pageCount-1} onClick={()=>setPage(currentPage+1)}>بعدی</Button></div>}
-  </div>;
+import {useEffect,useMemo,useState,type ReactNode} from 'react';
+import {ArrowDown,ArrowUp,ArrowUpDown,Columns3,ListFilter,Search,X,Download,Printer,Plus} from 'lucide-react';
+import {Table,TableBody,TableCell,TableHead,TableHeader,TableRow,TableCaption} from '@/components/ui/table';
+import {Button} from '@/components/ui/button';
+import {Input} from '@/components/ui/input';
+import {DropdownMenu,DropdownMenuCheckboxItem,DropdownMenuContent,DropdownMenuItem,DropdownMenuLabel,DropdownMenuSeparator,DropdownMenuTrigger} from '@/components/ui/dropdown-menu';
+import {Select,SelectContent,SelectItem,SelectTrigger,SelectValue} from '@/components/ui/select';
+import {EmptyState} from './primitives';
+import {ConfirmAction} from './feedback';
+import {fa} from '@/lib/data';
+import {cn} from '@/lib/utils';
+import {toast} from 'sonner';
+import {normalize,compare,matches,csvCell,downloadFile,type Filter,type TableValue} from '@/lib/table-utils';
+export type Column<T>={id:string;label:string;value?:(row:T)=>TableValue;cell?:(row:T)=>ReactNode;sortable?:boolean;hideable?:boolean;filterable?:boolean;align?:'start'|'end'};
+type Pref={hidden:string[];order:string[];widths:Record<string,number>;size:number;compact:boolean};
+const defaultPref:Pref={hidden:[],order:[],widths:{},size:10,compact:false};
+export function DataTable<T>({rows,columns,rowKey,query='',label,onArchive,onRestore,onDelete,compactToolbar=false}:{rows:readonly T[];columns:readonly Column<T>[];rowKey:(row:T)=>string;query?:string;label:string;onArchive?:(ids:string[])=>void;onRestore?:(ids:string[])=>void;onDelete?:(ids:string[])=>void;compactToolbar?:boolean}){
+ const key='neo:table:'+label;
+ const [pref,setPref]=useState<Pref>(defaultPref),[ready,setReady]=useState(false);
+ const [sort,setSort]=useState<{id:string;direction:'asc'|'desc'}|null>(null);
+ const [search,setSearch]=useState(''),[filters,setFilters]=useState<Filter[]>([]),[page,setPage]=useState(0),[selected,setSelected]=useState<string[]>([]),[advanced,setAdvanced]=useState(false);
+ useEffect(()=>{try{const p=JSON.parse(localStorage.getItem(key)??'null');if(p&&Array.isArray(p.hidden)&&Array.isArray(p.order))setPref({...defaultPref,...p,size:[10,25,50,100].includes(p.size)?p.size:10})}catch{}setReady(true)},[key]);
+ useEffect(()=>{if(ready)try{localStorage.setItem(key,JSON.stringify(pref))}catch{}},[pref,key,ready]);
+ const cols=useMemo(()=>[...columns].sort((a,b)=>{const rank=(id:string)=>pref.order.includes(id)?pref.order.indexOf(id):pref.order.length+columns.findIndex(c=>c.id===id);return rank(a.id)-rank(b.id)}),[columns,pref.order]);
+ const visible=cols.filter(c=>c.hideable===false||!pref.hidden.includes(c.id));
+ const searchable=columns.filter(c=>c.value&&c.filterable!==false);
+ const filtered=useMemo(()=>{const q=normalize(query).trim(),s=normalize(search).trim();const match=(r:T,x:string)=>!x||searchable.some(c=>normalize(c.value!(r)).includes(x));const result=rows.filter(r=>match(r,q)&&match(r,s)&&filters.every(f=>{const c=searchable.find(c=>c.id===f.id);return !c||matches(c.value!(r),f)}));const c=columns.find(c=>c.id===sort?.id);if(c?.value&&sort)result.sort((a,b)=>compare(c.value!(a),c.value!(b))*(sort.direction==='asc'?1:-1));return result},[rows,columns,searchable,query,search,filters,sort]);
+ const count=Math.max(1,Math.ceil(filtered.length/pref.size)),current=Math.min(page,count-1),pageRows=filtered.slice(current*pref.size,(current+1)*pref.size);
+ const activeSelected=selected.filter(id=>rows.some(r=>rowKey(r)===id));const allPage=pageRows.length>0&&pageRows.every(r=>activeSelected.includes(rowKey(r)));
+ const change=(p:Partial<Pref>)=>setPref(old=>({...old,...p}));
+ const reset=()=>{setPref(defaultPref);setSort(null);setSearch('');setFilters([]);setPage(0);setSelected([])};
+ const toggle=(id:string)=>setSelected(prev=>prev.includes(id)?prev.filter(x=>x!==id):[...prev,id]);
+ const move=(id:string,delta:number)=>{const ids=cols.map(c=>c.id),i=ids.indexOf(id),j=i+delta;if(j<0||j>=ids.length)return;[ids[i],ids[j]]=[ids[j],ids[i]];change({order:ids})};
+ const exportData=async(format:'csv'|'xlsx')=>{try{const dataCols=visible.filter(c=>c.value);const data=activeSelected.length?rows.filter(r=>activeSelected.includes(rowKey(r))):filtered;const matrix=[dataCols.map(c=>c.label),...data.map(r=>dataCols.map(c=>c.value!(r)??''))];if(format==='csv')downloadFile(new Blob(['\ufeff'+matrix.map(r=>r.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),label+'.csv');else{const XLSX=await import('xlsx');const book=XLSX.utils.book_new();XLSX.utils.book_append_sheet(book,XLSX.utils.aoa_to_sheet(matrix),'Data');XLSX.writeFile(book,label+'.xlsx')}toast.success('خروجی آماده شد.')}catch{toast.error('ساخت خروجی ناموفق بود.')}};
+ const print=()=>{const cols=visible.filter(c=>c.value);const data=activeSelected.length?rows.filter(r=>activeSelected.includes(rowKey(r))):filtered;const w=window.open('','_blank');if(!w){toast.error('مرورگر پنجره چاپ را مسدود کرد.');return}const doc=w.document;doc.title=label;doc.documentElement.dir='rtl';const heading=doc.createElement('h1');heading.textContent=label;doc.body.append(heading);const table=doc.createElement('table');table.style.cssText='border-collapse:collapse;width:100%;font:14px Tahoma';for(const row of [cols.map(c=>c.label),...data.map(r=>cols.map(c=>String(c.value!(r)??'')))]){const tr=table.insertRow();row.forEach(v=>{const td=tr.insertCell();td.textContent=v;td.style.cssText='border:1px solid #aaa;padding:8px'})}doc.body.append(table);w.print()};
+ const updateFilter=(i:number,p:Partial<Filter>)=>{setFilters(prev=>prev.map((f,j)=>i===j?{...f,...p}:f));setPage(0)};
+ return <div className="min-w-0">
+ <div className="table-toolbar">
+ <div className="table-search relative"><Search className="absolute start-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground"/><Input aria-label={'جستجو در '+label} placeholder="جستجو در جدول…" value={search} onChange={e=>{setSearch(e.target.value);setPage(0)}} className="rounded-full ps-9 h-11 shadow-none"/></div>
+ <Button variant="outline" className="rounded-full min-h-11" aria-expanded={advanced} onClick={()=>setAdvanced(v=>!v)}><ListFilter size={16}/>فیلترها {filters.length?fa(filters.length):''}</Button>
+ <DropdownMenu dir="rtl"><DropdownMenuTrigger asChild><Button variant="outline" className="rounded-full min-h-11"><Columns3 size={16}/>ستون‌ها</Button></DropdownMenuTrigger><DropdownMenuContent className="neo-menu" align="end"><DropdownMenuLabel>نمایش ستون‌ها</DropdownMenuLabel>{cols.filter(c=>c.hideable!==false).map(c=><DropdownMenuCheckboxItem key={c.id} checked={!pref.hidden.includes(c.id)} disabled={!pref.hidden.includes(c.id)&&visible.length===1} onSelect={e=>e.preventDefault()} onCheckedChange={v=>change({hidden:v?pref.hidden.filter(id=>id!==c.id):[...pref.hidden,c.id]})}>{c.label}</DropdownMenuCheckboxItem>)}<DropdownMenuSeparator/><DropdownMenuCheckboxItem checked={pref.compact} onCheckedChange={v=>change({compact:!!v})}>تراکم فشرده</DropdownMenuCheckboxItem></DropdownMenuContent></DropdownMenu>
+ {!compactToolbar&&<DropdownMenu dir="rtl"><DropdownMenuTrigger asChild><Button variant="outline" className="rounded-full min-h-11"><Download size={16}/>خروجی</Button></DropdownMenuTrigger><DropdownMenuContent className="neo-menu"><DropdownMenuItem onSelect={()=>void exportData('csv')}>CSV</DropdownMenuItem><DropdownMenuItem onSelect={()=>void exportData('xlsx')}>Excel</DropdownMenuItem><DropdownMenuItem onSelect={print}><Printer size={16}/>چاپ</DropdownMenuItem></DropdownMenuContent></DropdownMenu>}
+ <Button variant="ghost" size="icon" className="rounded-full size-11" onClick={reset} aria-label="بازنشانی جدول"><X size={16}/></Button>
+ </div>
+ {advanced&&<div className="neo-filter-panel mb-4 space-y-3"><p className="text-sm font-medium">شرط‌های ترکیبی (همه شروط)</p>{filters.map((f,i)=><div key={i} className="flex flex-wrap gap-2 items-center"><Select dir="rtl" value={f.id} onValueChange={v=>updateFilter(i,{id:v})}><SelectTrigger aria-label="ستون شرط" className="min-h-11 w-auto"><SelectValue/></SelectTrigger><SelectContent>{searchable.map(c=><SelectItem key={c.id} value={c.id}>{c.label}</SelectItem>)}</SelectContent></Select><Select dir="rtl" value={f.op} onValueChange={v=>updateFilter(i,{op:v as Filter['op']})}><SelectTrigger aria-label="نوع شرط" className="min-h-11 w-auto"><SelectValue/></SelectTrigger><SelectContent>{[{v:'contains',n:'شامل'},{v:'equals',n:'برابر'},{v:'gte',n:'بزرگ‌تر یا برابر'},{v:'lte',n:'کوچک‌تر یا برابر'}].map(o=><SelectItem key={o.v} value={o.v}>{o.n}</SelectItem>)}</SelectContent></Select><Input className="min-h-11 flex-1 min-w-28" aria-label="مقدار شرط" value={f.value} onChange={e=>updateFilter(i,{value:e.target.value})}/><Button size="icon" variant="ghost" className="size-11" aria-label="حذف شرط" onClick={()=>{setFilters(prev=>prev.filter((_,j)=>j!==i));setPage(0)}}><X size={16}/></Button></div>)}<Button variant="outline" className="min-h-11 rounded-full" disabled={!searchable.length} onClick={()=>setFilters(prev=>[...prev,{id:searchable[0].id,op:'contains',value:''}])}><Plus size={16}/>افزودن شرط</Button><details><summary className="cursor-pointer min-h-11 py-2">ترتیب و عرض ستون‌ها</summary>{cols.map(c=><div key={c.id} className="flex items-center flex-wrap gap-2 py-1"><span className="flex-1 text-sm">{c.label}</span><Button variant="outline" size="icon" onClick={()=>move(c.id,-1)} aria-label={'جابه‌جایی '+c.label+' به ابتدا'}><ArrowUp size={14}/></Button><Button variant="outline" size="icon" onClick={()=>move(c.id,1)} aria-label={'جابه‌جایی '+c.label+' به انتها'}><ArrowDown size={14}/></Button><Input type="number" min={80} max={640} value={pref.widths[c.id]??''} placeholder="عرض" aria-label={'عرض '+c.label} className="w-24" onChange={e=>{const v=Number(e.target.value);change({widths:{...pref.widths,[c.id]:v?Math.max(80,Math.min(640,v)):0}})}}/></div>)}</details></div>}
+ {activeSelected.length>0&&<div className="neo-filter-panel flex flex-wrap gap-2 items-center mb-3"><span role="status">{fa(activeSelected.length)} رکورد انتخاب شد</span><Button variant="outline" className="min-h-11" onClick={()=>void exportData('xlsx')}>خروجی انتخاب‌ها</Button>{onArchive&&<ConfirmAction label="بایگانی" title="بایگانی رکوردهای انتخاب‌شده؟" description="رکوردها به پیش‌نویس منتقل می‌شوند." onConfirm={()=>{onArchive(activeSelected);setSelected([])}}/>}{onRestore&&<Button variant="outline" className="min-h-11" onClick={()=>{onRestore(activeSelected);setSelected([])}}>انتشار</Button>}{onDelete&&<ConfirmAction label="حذف" title="حذف رکوردهای انتخاب‌شده؟" description="رکوردهای نمونه از کاتالوگ محلی حذف خواهند شد." onConfirm={()=>{onDelete(activeSelected);setSelected([])}}/>}<Button variant="ghost" onClick={()=>setSelected([])}>لغو انتخاب</Button></div>}
+ <div className="flex items-center justify-between flex-wrap gap-2 text-xs text-muted-foreground mb-2"><span role="status">{fa(filtered.length)} از {fa(rows.length)} رکورد</span><span className="table-hint">برای ستون‌های بیشتر، جدول را افقی پیمایش کنید.</span></div>
+ <div className={cn('table-scroll neo-advanced-table',pref.compact&&'neo-table-compact')} role="region" aria-label={label} tabIndex={0}><Table><TableCaption className="sr-only">{label}</TableCaption><TableHeader><TableRow><TableHead scope="col" className="neo-select-cell"><input type="checkbox" checked={allPage} aria-label="انتخاب تمام رکوردهای این صفحه" onChange={()=>setSelected(prev=>allPage?prev.filter(id=>!pageRows.some(r=>rowKey(r)===id)):[...new Set([...prev,...pageRows.map(rowKey)])])}/></TableHead>{visible.map((c,i)=>{const active=sort?.id===c.id,sortable=!!c.value&&c.sortable!==false;const Icon=active?(sort?.direction==='asc'?ArrowUp:ArrowDown):ArrowUpDown;return <TableHead key={c.id} scope="col" style={{minWidth:pref.widths[c.id]||undefined}} aria-sort={sortable?(active?(sort?.direction==='asc'?'ascending':'descending'):'none'):undefined} className={cn(c.align==='end'?'text-end':'text-start',i===0&&'neo-first-column')}>{sortable?<Button variant="ghost" size="sm" className="min-h-11 px-1" onClick={()=>{setPage(0);setSort(prev=>prev?.id===c.id?prev.direction==='asc'?{id:c.id,direction:'desc'}:null:{id:c.id,direction:'asc'})}}>{c.label}<Icon size={13}/></Button>:c.label}</TableHead>})}</TableRow></TableHeader><TableBody>{pageRows.map(r=><TableRow key={rowKey(r)} data-state={activeSelected.includes(rowKey(r))?'selected':undefined}><TableCell className="neo-select-cell"><input type="checkbox" aria-label={'انتخاب رکورد '+rowKey(r)} checked={activeSelected.includes(rowKey(r))} onChange={()=>toggle(rowKey(r))}/></TableCell>{visible.map((c,i)=><TableCell key={c.id} style={{minWidth:pref.widths[c.id]||undefined}} className={cn(c.align==='end'?'text-end numerals':'text-start',i===0&&'neo-first-column')}>{c.cell?c.cell(r):String(c.value?.(r)??'—')}</TableCell>)}</TableRow>)}{!filtered.length&&<TableRow><TableCell colSpan={visible.length+1}><EmptyState onReset={reset}/></TableCell></TableRow>}</TableBody></Table></div>
+ <div className="flex items-center justify-between flex-wrap gap-2 mt-4"><Select dir="rtl" value={String(pref.size)} onValueChange={v=>{change({size:Number(v)});setPage(0)}}><SelectTrigger className="min-h-11 w-auto" aria-label="تعداد رکورد در صفحه"><SelectValue/></SelectTrigger><SelectContent>{[10,25,50,100].map(n=><SelectItem key={n} value={String(n)}>{fa(n)} رکورد</SelectItem>)}</SelectContent></Select><span className="text-sm text-muted-foreground" role="status">صفحه {fa(current+1)} از {fa(count)}</span><div className="flex gap-2"><Button variant="outline" className="rounded-full min-h-11" disabled={current===0} onClick={()=>setPage(current-1)}>قبلی</Button><Button variant="outline" className="rounded-full min-h-11" disabled={current>=count-1} onClick={()=>setPage(current+1)}>بعدی</Button></div></div>
+ </div>
 }

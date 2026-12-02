@@ -1,5 +1,6 @@
 'use client';
-import { useState } from 'react';
+import { useState,type ReactNode } from 'react';
+import {profile} from '@/lib/local-demo';
 import Link from 'next/link';
 import { Bell,ChevronDown,ShoppingCart,Package,Users,Shield,CreditCard,Settings,KeyRound,Globe,Building2,LogOut,LogIn,UserPlus,Check,Search,Menu,Pause,Play,X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -37,7 +38,8 @@ export function Notifications({events,onRead,onAllRead,onSelect}:{events:Notice[
 }
 const accountItems=[{value:'storefront',label:'نمایش سایت',icon:Globe},{value:'agents',label:'پنل نمایندگان',icon:Building2},{value:'settings',label:'تنظیمات',icon:Settings},{value:'password',label:'تغییر گذرواژه',icon:KeyRound},{value:'security',label:'امنیت',icon:Shield}];
 export function AccountMenu({onSelect}:{onSelect:(s:string)=>void}){
-  return <DropdownMenu dir="rtl"><DropdownMenuTrigger asChild><Button variant="ghost" className="rounded-full h-auto min-h-11 px-2 gap-2 hover:bg-white/60" aria-label="منوی حساب مدیر فروشگاه"><PersonAvatar initials="م ف"/><span className="header-account-name text-start min-w-0"><span className="block font-medium text-sm">مدیر فروشگاه</span><span className="block text-xs text-muted-foreground">حساب مدیریت</span></span><ChevronDown size={14} className="text-muted-foreground"/></Button></DropdownMenuTrigger>
+  const user=profile.useValue();
+  return <DropdownMenu dir="rtl"><DropdownMenuTrigger asChild><Button variant="ghost" className="rounded-full h-auto min-h-11 px-2 gap-2 hover:bg-white/60" aria-label="منوی حساب مدیر فروشگاه">{user.avatar?<img src={user.avatar} alt="" className="size-11 rounded-full object-cover"/>:<PersonAvatar initials={user.name.slice(0,2)}/>}<span className="header-account-name text-start min-w-0"><span className="block font-medium text-sm">{user.name}</span><span className="block text-xs text-muted-foreground">حساب مدیریت</span></span><ChevronDown size={14} className="text-muted-foreground"/></Button></DropdownMenuTrigger>
     <DropdownMenuContent align="end" sideOffset={10} className="neo-menu min-w-52 p-2"><DropdownMenuLabel className="px-3 py-2">حساب کاربری</DropdownMenuLabel><DropdownMenuSeparator/><DropdownMenuGroup>{accountItems.map(({value,label,icon:Icon})=><DropdownMenuItem key={value} onSelect={()=>onSelect(value)} className="rounded-lg gap-3 min-h-11"><Icon size={17}/>{label}</DropdownMenuItem>)}</DropdownMenuGroup><DropdownMenuSeparator/><DropdownMenuLabel className="px-3 py-2 text-xs text-muted-foreground">صفحات ورود و ثبت‌نام (نمونه)</DropdownMenuLabel><DropdownMenuGroup><DropdownMenuItem asChild className="rounded-lg gap-3 min-h-11"><Link href="/login"><LogIn size={17}/>ورود به حساب</Link></DropdownMenuItem><DropdownMenuItem asChild className="rounded-lg gap-3 min-h-11"><Link href="/register"><UserPlus size={17}/>ثبت‌نام</Link></DropdownMenuItem></DropdownMenuGroup><DropdownMenuSeparator/><DropdownMenuItem onSelect={()=>onSelect('logout')} className="rounded-lg min-h-11 gap-3 text-destructive focus:text-destructive"><LogOut size={17}/>خروج</DropdownMenuItem></DropdownMenuContent>
   </DropdownMenu>;
 }
@@ -46,12 +48,12 @@ export function BackgroundMotionButton(){
   const reduced=useReduced();
   return reduced?null:<Button variant="ghost" size="icon" className="rounded-full size-11 shrink-0" aria-label="توقف حرکت پس‌زمینه" aria-pressed={paused} title={paused?'ادامه حرکت پس‌زمینه':'توقف حرکت پس‌زمینه'} onClick={()=>setBackgroundPaused(!paused)}>{paused?<Play size={17} aria-hidden="true"/>:<Pause size={17} aria-hidden="true"/>}</Button>;
 }
-export function Navbar({searchEnabled=true,query,onQuery,onMenu,onSelect,events,onRead,onAllRead}:{searchEnabled?:boolean;query:string;onQuery:(q:string)=>void;onMenu:()=>void;onSelect:(s:string)=>void;events:Notice[];onRead:(id:string)=>void;onAllRead:()=>void}){
+export function Navbar({quickAction,searchEnabled=true,query,onQuery,onMenu,onSelect,events,onRead,onAllRead}:{quickAction?:ReactNode;searchEnabled?:boolean;query:string;onQuery:(q:string)=>void;onMenu:()=>void;onSelect:(s:string)=>void;events:Notice[];onRead:(id:string)=>void;onAllRead:()=>void}){
   return <header className="header-bar">
     <Button variant="outline" size="icon" className="mobile-nav-trigger rounded-full size-11 shrink-0" onClick={onMenu} aria-label="باز کردن منو"><Menu size={18}/></Button>
     {searchEnabled&&<div className="search-box"><Search aria-hidden="true" className="size-4 text-muted-foreground"/><Input aria-label="جستجو در رکوردهای این بخش" value={query} onChange={e=>onQuery(e.target.value)} placeholder="جستجو در رکوردها…" className="rounded-full ps-10 pe-12 bg-white/70 h-11 shadow-none"/>{query&&<Button variant="ghost" size="icon" className="search-clear absolute end-0 top-0 rounded-full size-11" aria-label="پاک کردن جستجو" onClick={()=>onQuery('')}><X size={16} aria-hidden="true"/></Button>}</div>}
     <div className="flex-1"/>
-    <BackgroundMotionButton/>
+    {quickAction}<BackgroundMotionButton/>
     <Notifications events={events} onRead={onRead} onAllRead={onAllRead} onSelect={onSelect}/>
     <AccountMenu onSelect={onSelect}/>
   </header>;

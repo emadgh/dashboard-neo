@@ -11,6 +11,7 @@ import CountUp from '@/components/react-bits/countup';
 import FadeContent from '@/components/react-bits/fadecontent';
 import SpotlightCard from '@/components/react-bits/spotlightcard';
 import { cn } from '@/lib/utils';
+import {useAppearance,useDark} from '@/lib/appearance';
 import { fa,statuses,type Status } from '@/lib/data';
 
 const subscribe=(cb:()=>void)=>{const m=window.matchMedia('(prefers-reduced-motion: reduce)');m.addEventListener('change',cb);return()=>m.removeEventListener('change',cb)};
@@ -18,14 +19,18 @@ export const useReduced=()=>useSyncExternalStore(subscribe,()=>window.matchMedia
 
 export const ENTRY_MOTION={duration:0.72,stagger:0.16,offset:16,initialOpacity:0.04,ease:'power2.inOut'} as const;
 export function Reveal({children,className,delay=0}:{children:ReactNode;className?:string;delay?:number}){
-  return <FadeContent className={cn('neo-reveal',className)} trigger="mount" targetSelector="[data-neo-enter]" enterY={ENTRY_MOTION.offset} duration={ENTRY_MOTION.duration} delay={delay} stagger={ENTRY_MOTION.stagger} initialOpacity={ENTRY_MOTION.initialOpacity} ease={ENTRY_MOTION.ease} blur={false}>{children}</FadeContent>;
+  const appearance=useAppearance();
+  const [a]=useState(()=>appearance);
+  return <FadeContent className={cn('neo-reveal',className)} trigger="mount" targetSelector="[data-neo-enter]" enterY={ENTRY_MOTION.offset} duration={a.duration/1000} delay={delay} stagger={a.stagger/1000} initialOpacity={ENTRY_MOTION.initialOpacity} ease={ENTRY_MOTION.ease} blur={false}>{children}</FadeContent>;
 }
 export function Branch(props:BranchedMenuProps){
   const reduced=useReduced();
-  return <BranchedMenu color="#292e2b" accentColor="#101513" lineColor="#8b938f" width={260} rowHeight={44} indent={34} trunk={9} radius={8} fontSize={14} drawDuration={reduced?0:280} foldDuration={reduced?0:220} {...props} className="branch-rtl"/>;
+  const dark=useDark();
+  return <BranchedMenu color={dark?'#d2dad4':'#292e2b'} accentColor={dark?'#f4f6f4':'#101513'} lineColor={dark?'#89958e':'#8b938f'} width={260} rowHeight={44} indent={34} trunk={9} radius={8} fontSize={14} drawDuration={reduced?0:280} foldDuration={reduced?0:220} {...props} className="branch-rtl"/>;
 }
 export function SurfaceCard({children,className='',contentClassName='',enter=true}:{children:ReactNode;className?:string;contentClassName?:string;enter?:boolean}){
-  return <SpotlightCard data-neo-enter={enter?'':undefined} theme="light" spotlightColor="#85938b" intensity={0.48} borderGlow={0.42} spotlightSize={220} softness={0.86} proximity={0} smoothing={0.4} flare={false} grain={0} className={cn('surface neo-card',className)}><Card className={cn('neo-card-content min-w-0 h-full bg-transparent border-0 shadow-none',contentClassName)}>{children}</Card></SpotlightCard>;
+  const a=useAppearance(),dark=useDark();
+  return <SpotlightCard data-neo-enter={enter?'':undefined} theme={dark?"dark":"light"} spotlightColor={dark?"#b5c5b9":"#85938b"} intensity={a.spotlight} borderGlow={0.42} spotlightSize={220} softness={0.86} proximity={0} smoothing={0.4} flare={false} grain={0} className={cn('surface neo-card',className)}><Card className={cn('neo-card-content min-w-0 h-full bg-transparent border-0 shadow-none',contentClassName)}>{children}</Card></SpotlightCard>;
 }
 export function Panel({title,action,children,className='',enter=true}:{title:string;action?:ReactNode;children:ReactNode;className?:string;enter?:boolean}){
   return <SurfaceCard enter={enter} className={cn("h-full min-w-0",className)} contentClassName="gap-4 py-5"><CardHeader className="panel-head px-4 sm:px-5"><CardTitle role="heading" aria-level={2} className="text-base font-semibold leading-relaxed">{title}</CardTitle>{action}</CardHeader><CardContent className="min-w-0 px-4 sm:px-5">{children}</CardContent></SurfaceCard>;

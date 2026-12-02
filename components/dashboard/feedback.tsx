@@ -10,7 +10,7 @@ import {Panel} from './primitives';
 export function ConfirmAction({label,title,description,onConfirm}:{label:string;title:string;description:string;onConfirm:()=>void}){
  const {t,n,language,uiDir}=useLocale();
  const [open,setOpen]=useState(false);
- return <AlertDialog open={open} onOpenChange={setOpen}><AlertDialogTrigger asChild><Button variant="outline" className="min-h-11 rounded-full">{t(label)}</Button></AlertDialogTrigger><AlertDialogContent className="neo-menu"><AlertDialogHeader><AlertDialogTitle>{t(title)}</AlertDialogTitle><AlertDialogDescription>{t(description)}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>{t("انصراف")}</AlertDialogCancel><AlertDialogAction onClick={onConfirm}>{t("تأیید")}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+ return <AlertDialog open={open} onOpenChange={setOpen}><AlertDialogTrigger asChild><Button variant="outline" className="min-h-11 rounded-full">{t(label)}</Button></AlertDialogTrigger><AlertDialogContent size="sm" className="neo-menu"><AlertDialogHeader><AlertDialogTitle>{t(title)}</AlertDialogTitle><AlertDialogDescription>{t(description)}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>{t("انصراف")}</AlertDialogCancel><AlertDialogAction onClick={onConfirm}>{t("تأیید")}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
 }
 export function DataState({state,children,onRetry}:{state:'loading'|'empty'|'error'|'ready';children?:ReactNode;onRetry?:()=>void}){
  const {t,n,language,uiDir}=useLocale();

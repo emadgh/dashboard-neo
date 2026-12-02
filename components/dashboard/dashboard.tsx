@@ -7,7 +7,7 @@ import { Select,SelectContent,SelectItem,SelectTrigger,SelectValue } from '@/com
 import { Drawer,DrawerContent,DrawerTitle,DrawerDescription,DrawerHeader,DrawerClose } from '@/components/ui/drawer';
 import { Sidebar,SidebarContent,SidebarHeader,SidebarFooter,SidebarProvider } from '@/components/ui/sidebar';
 import GlassSurface from '@/components/react-bits/glasssurface';
-import { Branch,Change,MetricNumber,Panel,Reveal,SurfaceCard } from './primitives';
+import { Branch,Change,MetricNumber,Panel,Reveal,SurfaceCard,ENTRY_MOTION } from './primitives';
 import { SummaryChart } from './summary-chart';
 import { Orders,ProductList,CustomerList } from './records';
 import { RecordDrawer } from './details';
@@ -33,7 +33,7 @@ function Nav({section,onSelect}:{section:string;onSelect:(s:string)=>void}){
 function Metrics({factor}:{factor:number}){
   return <div className="metric-grid">{metrics.map((m,i)=>{
     const value=m.unit==='٪'?Math.min(100,m.value*(factor===1?1:factor<1?.93:1.05)):m.value*factor;
-    return <Reveal key={m.id} delay={i*35} className="h-full"><SurfaceCard className="metric-card h-full" contentClassName="gap-3 py-4"><CardContent className="px-4 space-y-3"><p className="text-sm text-muted-foreground leading-relaxed">{m.label}</p><div className="flex flex-wrap items-baseline gap-1"><span className="metric-value"><MetricNumber key={value} value={value} digits={m.digits}/></span><span className="text-xs text-muted-foreground">{m.unit}</span></div><div className="flex flex-wrap items-center justify-between gap-2"><Change value={m.change}/>{m.comparison&&<span dir="ltr" className="text-[11px] text-muted-foreground">({m.comparison})</span>}</div></CardContent></SurfaceCard></Reveal>;
+    return <SurfaceCard key={m.id} className="metric-card h-full" contentClassName="gap-3 py-4"><CardContent className="px-4 space-y-3"><p className="text-sm text-muted-foreground leading-relaxed">{m.label}</p><div className="flex flex-wrap items-baseline gap-1"><span className="metric-value"><MetricNumber key={value} value={value} digits={m.digits} delay={(i+1)*ENTRY_MOTION.stagger}/></span><span className="text-xs text-muted-foreground">{m.unit}</span></div><div className="flex flex-wrap items-center justify-between gap-2"><Change value={m.change}/>{m.comparison&&<span dir="ltr" className="text-[11px] text-muted-foreground">({m.comparison})</span>}</div></CardContent></SurfaceCard>;
   })}</div>;
 }
 
@@ -53,13 +53,13 @@ export default function Dashboard(){
   };
   const factor=periods[period].factor;
   return <SidebarProvider defaultOpen={true}><div className="scene"><div className="workspace">
-    <Sidebar side="right" collapsible="none" className="desktop-sidebar side-panel !w-full px-4 py-5"><SidebarHeader className="p-2 mb-4"><Brand/></SidebarHeader><SidebarContent className="overflow-visible"><Nav section={section} onSelect={onSelect}/></SidebarContent><SidebarFooter className="mt-auto p-2 text-xs text-muted-foreground">نسخه نمایشی · ۱٫۳</SidebarFooter></Sidebar>
+    <Sidebar side="right" collapsible="none" className="desktop-sidebar side-panel !w-full px-4 py-5"><SidebarHeader className="p-2 mb-4"><Brand/></SidebarHeader><SidebarContent className="overflow-visible"><Nav section={section} onSelect={onSelect}/></SidebarContent><SidebarFooter className="mt-auto p-2 text-xs text-muted-foreground">نسخه نمایشی · ۱٫۳٫۱</SidebarFooter></Sidebar>
     <main className="main-content"><Navbar query={query} onQuery={setQuery} onMenu={()=>setMobile(true)} onSelect={onSelect} events={events} onRead={id=>setEvents(prev=>prev.map(n=>n.id===id?{...n,read:true}:n))} onAllRead={()=>setEvents(prev=>prev.map(n=>({...n,read:true})))}/>
-    <Reveal key={section} className="content-body neo-page-enter" stagger={0.04}>
+    <Reveal key={section+(section==='dashboard'&&query.trim()?'-search':'')} className="content-body">
       <PageHeader title={section==='dashboard'?'خوش آمدید، مدیر فروشگاه!':labels[section as keyof typeof labels]??'فروشگاه'} breadcrumb={'فروشگاه / '+(labels[section as keyof typeof labels]??'مدیریت')} description={section==='dashboard'?'نگاهی به عملکرد فروشگاه شما':section==='product-new'?'اطلاعات محصول، قیمت و وضعیت انتشار را وارد کنید.':'مدیریت و بررسی اطلاعات فروشگاه'} actions={section==='dashboard'?<>
         <Select dir="rtl" value={period} onValueChange={setPeriod}><SelectTrigger aria-label="دوره گزارش فروشگاه" className="rounded-full bg-primary text-primary-foreground min-h-11 h-auto w-auto max-w-full px-4 shadow-none"><SelectValue/></SelectTrigger><SelectContent className="neo-menu">{Object.entries(periods).map(([v,p])=><SelectItem key={v} value={v}>{p.title}</SelectItem>)}</SelectContent></Select>
       </>:section==='products'||section==='inventory'?<Button onClick={()=>onSelect('product-new')} className="rounded-full min-h-11"><Plus size={17}/>ثبت محصول</Button>:section==='product-new'?<Button variant="outline" onClick={()=>onSelect('products')} className="rounded-full min-h-11">بازگشت به محصولات</Button>:undefined}/>
-      {section==='dashboard'&&!query.trim()&&<><Metrics factor={factor}/><div className="summary-grid neo-grid-enter"><SummaryChart factor={factor}/><ProductList onOpen={onOpen} onAll={()=>onSelect('products')}/></div><div className="summary-grid neo-grid-enter"><Orders onOpen={onOpen} onAll={()=>onSelect('orders')}/><CustomerList onOpen={onOpen} onAll={()=>onSelect('customers')}/></div></>}
+      {section==='dashboard'&&!query.trim()&&<><Metrics factor={factor}/><div className="summary-grid"><SummaryChart factor={factor}/><ProductList onOpen={onOpen} onAll={()=>onSelect('products')}/></div><div className="summary-grid"><Orders onOpen={onOpen} onAll={()=>onSelect('orders')}/><CustomerList onOpen={onOpen} onAll={()=>onSelect('customers')}/></div></>}
       {section==='dashboard'&&query.trim()&&<><Orders query={query} onOpen={onOpen}/><ProductList query={query} full onOpen={onOpen}/><CustomerList query={query} full onOpen={onOpen}/></>}
       {section==='orders'&&<Orders query={query} onOpen={onOpen}/>}
       {(section==='products'||section==='inventory')&&<ProductList query={query} full inventory={section==='inventory'} onOpen={onOpen}/>}

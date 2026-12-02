@@ -5,11 +5,11 @@ import { useReduced } from './primitives';
 
 export function PageHeader({title,description,breadcrumb,actions}:{title:string;description?:string;breadcrumb?:string;actions?:ReactNode}){
   const reduced=useReduced();
-  return <section className="page-heading" aria-label="عنوان و عملیات صفحه">
+  return <section data-neo-enter className="page-heading" aria-label="عنوان و عملیات صفحه">
     <div className="min-w-0">
       {breadcrumb&&<p className="text-xs text-muted-foreground mb-1">{breadcrumb}</p>}
       <div role="heading" aria-level={1} className="text-2xl sm:text-[30px] font-semibold leading-relaxed break-words">
-        {reduced?title:<ScrambledText key={title} className="page-title-scramble" duration={0.65} radius={0} clickBurst={false} scrambleChars="۰۱۲۳۴۵۶۷۸۹·" scrambleColor="#707a74" fontFamily="inherit" intro>{title}</ScrambledText>}
+        {reduced?title:<ScrambledText key={title} className="page-title-scramble" duration={1.15} radius={0} clickBurst={false} scrambleChars="۰۱۲۳۴۵۶۷۸۹·" scrambleColor="#707a74" fontFamily="inherit" intro>{title}</ScrambledText>}
       </div>
       {description&&<p className="text-sm text-muted-foreground mt-1">{description}</p>}
     </div>

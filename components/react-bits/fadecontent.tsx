@@ -20,6 +20,10 @@ export interface FadeContentProps extends HTMLAttributes<HTMLDivElement> {
   threshold?: number;
   initialOpacity?: number;
   stagger?: number;
+  /** Optional scoped selector for nested dashboard entrance targets. */
+  targetSelector?: string;
+  /** Vertical entrance offset in pixels; applied to the non-noise reveal. */
+  enterY?: number;
   staggerFrom?: FadeContentStaggerFrom;
   trigger?: 'scroll' | 'mount';
   once?: boolean;
@@ -196,6 +200,8 @@ const FadeContent = ({
   threshold = 0.1,
   initialOpacity = 0,
   stagger = 0,
+  targetSelector,
+  enterY = 0,
   staggerFrom = 'start',
   trigger = 'scroll',
   once = true,
@@ -227,7 +233,14 @@ const FadeContent = ({
     let follow: gsap.core.Tween | null = null;
 
     const ctx = gsap.context(() => {
-      const targets: HTMLElement[] =
+      // Dashboard integration: animate individually marked cards, not their layout grids.
+      // Ignore marked descendants of marked targets so no element receives two reveals.
+      const marked = targetSelector ? Array.from(el.querySelectorAll<HTMLElement>(targetSelector)) : [];
+      const selected = marked.filter(target => {
+        const ancestor = target.parentElement?.closest(targetSelector!);
+        return !ancestor || !el.contains(ancestor) || ancestor === el;
+      });
+      const targets: HTMLElement[] = selected.length ? selected :
         stagger > 0 && el.children.length ? (Array.from(el.children) as HTMLElement[]) : [el];
       gsap.set(el, { visibility: 'visible' });
 
@@ -243,6 +256,9 @@ const FadeContent = ({
         stagger > 0 ? { stagger: { each: toSeconds(stagger), from: staggerFrom } } : {};
       const noisy = NOISE_EFFECTS.includes(effect);
       const looks = noisy ? [] : getLooks(effect, blurAmount, startOpacity);
+      if (!noisy && enterY !== 0) looks.push({ from: { y: enterY }, to: { y: 0 }, share: 1 });
+      // Set all start states before playing, including items whose stagger has not started yet.
+      if (targetSelector && !noisy) looks.forEach(look => gsap.set(targets, look.from));
 
       if (noisy) masks = targets.map(target => createNoiseMask(target, effect, startOpacity, blurAmount));
       const proxies = masks.map(mask => mask.state);
@@ -282,7 +298,7 @@ const FadeContent = ({
           masks = [];
           return;
         }
-        gsap.set(targets, { clearProps: 'filter,transform' });
+        gsap.set(targets, { clearProps: targetSelector ? 'filter,transform,opacity,visibility' : 'filter,transform' });
       };
 
       const scrubbing = scrub && trigger !== 'mount';
@@ -395,6 +411,8 @@ const FadeContent = ({
     threshold,
     initialOpacity,
     stagger,
+    targetSelector,
+    enterY,
     staggerFrom,
     trigger,
     once,

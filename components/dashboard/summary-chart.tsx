@@ -2,7 +2,7 @@
 import { LineChart,Line,CartesianGrid,XAxis,YAxis,Legend } from 'recharts';
 import { ChartContainer,ChartTooltip,ChartTooltipContent,type ChartConfig } from '@/components/ui/chart';
 import { Select,SelectContent,SelectItem,SelectTrigger,SelectValue } from '@/components/ui/select';
-import { Panel,useReduced } from './primitives';
+import { Panel,useReduced,ENTRY_MOTION } from './primitives';
 import { fa,series } from '@/lib/data';
 import { useState } from 'react';
 const config={order:{label:'سفارش',color:'var(--chart-1)'},income:{label:'رشد درآمد',color:'var(--chart-2)'}} satisfies ChartConfig;
@@ -17,8 +17,8 @@ export function SummaryChart({factor=1}:{factor?:number}){
       <YAxis orientation="right" width={48} axisLine={false} tickLine={false} fontSize={11} tickFormatter={v=>fa(v)}/>
       <ChartTooltip cursor={{stroke:'#a4aaa6',strokeDasharray:'4 4'}} content={<ChartTooltipContent/>}/>
       <Legend formatter={v=>config[v as keyof typeof config]?.label??v} iconType="circle" iconSize={8}/>
-      <Line dataKey="order" type="monotone" stroke="var(--color-order)" strokeWidth={2.2} dot={false} activeDot={{r:5}} isAnimationActive={!reduced}/>
-      <Line dataKey="income" type="monotone" stroke="var(--color-income)" strokeWidth={2.2} strokeDasharray="5 3" dot={false} activeDot={{r:5}} isAnimationActive={!reduced}/>
+      <Line dataKey="order" type="monotone" stroke="var(--color-order)" strokeWidth={2.2} dot={false} activeDot={{r:5}} isAnimationActive={!reduced} animationBegin={Math.round(6*ENTRY_MOTION.stagger*1000)} animationDuration={1100} animationEasing="ease-out"/>
+      <Line dataKey="income" type="monotone" stroke="var(--color-income)" strokeWidth={2.2} strokeDasharray="5 3" dot={false} activeDot={{r:5}} isAnimationActive={!reduced} animationBegin={Math.round(6*ENTRY_MOTION.stagger*1000)} animationDuration={1100} animationEasing="ease-out"/>
     </LineChart></ChartContainer></div><p className="text-xs text-muted-foreground mt-3">روند مقایسه‌ای · داده‌های نمایشی</p>
   </Panel>;
 }

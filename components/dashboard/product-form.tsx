@@ -57,7 +57,7 @@ export function ProductForm({onSaved,onCancel}:{onSaved:(p:Product)=>void;onCanc
   const errorEntries=(Object.entries(errors) as [FieldKey,string|undefined][]).filter(([,v])=>!!v);
   return <form id="product-create-form" noValidate className="product-section product-form-grid" onSubmit={submit}>
     {submitted&&(error||errorEntries.length>0)&&<div ref={summary} tabIndex={-1} role="alert" className="col-span-full rounded-2xl bg-[#f3e5e5] px-4 py-3 text-[#962c2c]"><p className="font-medium">اطلاعات نیاز به بررسی دارد.</p>{error&&<p className="text-sm mt-1">{error}</p>}{errorEntries.map(([key,message])=><button type="button" className="block text-start underline text-sm mt-1" key={key} onClick={()=>{const el=document.getElementById(ids[key]);(el?.matches('input')?el:el?.querySelector<HTMLElement>('button'))?.focus()}}>{message}</button>)}</div>}
-    <div className="product-form-main neo-grid-enter">
+    <div className="product-form-main">
       <Panel title="اطلاعات محصول" action={<ClipboardList size={18} className="text-muted-foreground" aria-hidden="true"/>}><div className="form-fields">
         <Field label="نام محصول *" id={ids.name} wide error={errors.name} help="نامی واضح و قابل جستجو انتخاب کنید."><Input id={ids.name} required aria-invalid={!!errors.name} aria-describedby={ids.name+'-help'+(errors.name?' '+ids.name+'-error':'')} value={name} onChange={e=>{setName(e.target.value);clear('name')}} onBlur={()=>check('name',name)} placeholder="مثلاً هدفون بی‌سیم" maxLength={100} className="h-11"/></Field>
         <Field label="کد کالا (SKU) *" id={ids.sku} error={errors.sku} help="شناسه یکتا برای مدیریت موجودی."><Input id={ids.sku} dir="ltr" required aria-invalid={!!errors.sku} aria-describedby={ids.sku+'-help'+(errors.sku?' '+ids.sku+'-error':'')} value={sku} onChange={e=>{setSku(e.target.value);clear('sku')}} onBlur={()=>check('sku',sku)} placeholder="SKU-001" maxLength={40} className="h-11 text-start"/></Field>
@@ -70,11 +70,11 @@ export function ProductForm({onSaved,onCancel}:{onSaved:(p:Product)=>void;onCanc
         <div className="col-span-full border-t border-black/10 pt-3"><CheckControl label="موجودی این محصول ردیابی شود" checked={trackStock} onChange={setTrackStock}/></div>
       </div></Panel>
     </div>
-    <div className="product-form-aside neo-grid-enter">
+    <div className="product-form-aside">
       <Panel title="وضعیت انتشار"><div className="space-y-3"><div className="flex items-center justify-between flex-wrap gap-3"><StatusMark status={published?'done':'pending'} strike={false} color="#686b69" doneColor="#176449" label={published?'آماده انتشار':'پیش‌نویس'}/></div><CheckControl label="محصول منتشر شود" checked={published} onChange={setPublished}/><p className="form-helper">محصول پیش‌نویس در پیش‌نمایش فروشگاه نمایش داده نمی‌شود.</p></div></Panel>
       <Panel title="پیش‌نمایش زنده"><div className="space-y-3"><div className="product-preview-art"><ProductIcon name=""/></div><p className="text-xs text-muted-foreground">{category||'بدون دسته‌بندی'}</p><p className="font-semibold text-lg leading-relaxed break-words">{name.trim()||'نام محصول'}</p><p className="text-xs text-muted-foreground break-all">{sku||'کد کالا'}</p><div className="flex flex-wrap justify-between items-center gap-2"><p className="font-semibold text-lg">{money(price,2)}</p><p className="text-xs text-muted-foreground">{trackStock?fa(stock)+' عدد موجود':'بدون ردیابی موجودی'}</p></div>{description&&<p className="text-sm break-words whitespace-pre-wrap border-t border-black/10 pt-3">{description}</p>}</div></Panel>
       <Panel title="محل ذخیره" action={<Info size={16} aria-hidden="true" className="text-muted-foreground"/>}><p className="form-helper">اطلاعات این نسخه فقط در همین مرورگر ذخیره می‌شود.</p></Panel>
     </div>
-    <div className="col-span-full form-actions"><Button type="button" variant="outline" className="rounded-full min-h-11" onClick={onCancel}><ArrowRight size={16}/>انصراف</Button><Button type="submit" className="rounded-full min-h-11"><Save size={16}/>ذخیره محصول</Button></div>
+    <div data-neo-enter className="col-span-full form-actions"><Button type="button" variant="outline" className="rounded-full min-h-11" onClick={onCancel}><ArrowRight size={16}/>انصراف</Button><Button type="submit" className="rounded-full min-h-11"><Save size={16}/>ذخیره محصول</Button></div>
   </form>;
 }

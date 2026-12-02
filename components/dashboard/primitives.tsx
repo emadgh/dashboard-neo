@@ -16,28 +16,29 @@ import { fa,statuses,type Status } from '@/lib/data';
 const subscribe=(cb:()=>void)=>{const m=window.matchMedia('(prefers-reduced-motion: reduce)');m.addEventListener('change',cb);return()=>m.removeEventListener('change',cb)};
 export const useReduced=()=>useSyncExternalStore(subscribe,()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches,()=>true);
 
-export function Reveal({children,className,delay=0,stagger=0}:{children:ReactNode;className?:string;delay?:number;stagger?:number}){
-  return <FadeContent className={cn('neo-reveal',className)} trigger="mount" duration={0.36} delay={delay} stagger={stagger} initialOpacity={0.35} ease="power2.out" blur={false}>{children}</FadeContent>;
+export const ENTRY_MOTION={duration:0.72,stagger:0.16,offset:16,initialOpacity:0.04,ease:'power2.inOut'} as const;
+export function Reveal({children,className,delay=0}:{children:ReactNode;className?:string;delay?:number}){
+  return <FadeContent className={cn('neo-reveal',className)} trigger="mount" targetSelector="[data-neo-enter]" enterY={ENTRY_MOTION.offset} duration={ENTRY_MOTION.duration} delay={delay} stagger={ENTRY_MOTION.stagger} initialOpacity={ENTRY_MOTION.initialOpacity} ease={ENTRY_MOTION.ease} blur={false}>{children}</FadeContent>;
 }
 export function Branch(props:BranchedMenuProps){
   const reduced=useReduced();
   return <BranchedMenu color="#292e2b" accentColor="#101513" lineColor="#8b938f" width={260} rowHeight={42} indent={34} trunk={9} radius={8} fontSize={14} drawDuration={reduced?0:280} foldDuration={reduced?0:220} {...props} className="branch-rtl"/>;
 }
-export function SurfaceCard({children,className='',contentClassName=''}:{children:ReactNode;className?:string;contentClassName?:string}){
-  return <SpotlightCard theme="light" spotlightColor="#66776e" intensity={1} borderGlow={0.95} spotlightSize={310} softness={0.58} proximity={36} smoothing={0.25} flare={true} grain={0} className={cn('surface neo-card',className)}><Card className={cn('neo-card-content min-w-0 h-full bg-transparent border-0 shadow-none',contentClassName)}>{children}</Card></SpotlightCard>;
+export function SurfaceCard({children,className='',contentClassName='',enter=true}:{children:ReactNode;className?:string;contentClassName?:string;enter?:boolean}){
+  return <SpotlightCard data-neo-enter={enter?'':undefined} theme="light" spotlightColor="#85938b" intensity={0.48} borderGlow={0.42} spotlightSize={220} softness={0.86} proximity={0} smoothing={0.4} flare={false} grain={0} className={cn('surface neo-card',className)}><Card className={cn('neo-card-content min-w-0 h-full bg-transparent border-0 shadow-none',contentClassName)}>{children}</Card></SpotlightCard>;
 }
-export function Panel({title,action,children,className=''}:{title:string;action?:ReactNode;children:ReactNode;className?:string}){
-  return <SurfaceCard className={cn("h-full min-w-0",className)} contentClassName="gap-4 py-5"><CardHeader className="panel-head px-4 sm:px-5"><CardTitle className="text-base font-semibold leading-relaxed">{title}</CardTitle>{action}</CardHeader><CardContent className="min-w-0 px-4 sm:px-5">{children}</CardContent></SurfaceCard>;
+export function Panel({title,action,children,className='',enter=true}:{title:string;action?:ReactNode;children:ReactNode;className?:string;enter?:boolean}){
+  return <SurfaceCard enter={enter} className={cn("h-full min-w-0",className)} contentClassName="gap-4 py-5"><CardHeader className="panel-head px-4 sm:px-5"><CardTitle className="text-base font-semibold leading-relaxed">{title}</CardTitle>{action}</CardHeader><CardContent className="min-w-0 px-4 sm:px-5">{children}</CardContent></SurfaceCard>;
 }
 export function Change({value}:{value:number}){
   const up=value>=0;
   return <Badge variant="secondary" className={`rounded-full border-0 ${up?'status-positive':'status-negative'}`}>{up?<ArrowUpRight size={13}/>:<ArrowDownRight size={13}/>}<span dir="ltr" className="numerals">{fa(Math.abs(value),Number.isInteger(value)?0:(String(value).split('.')[1]?.length??0))}٪</span></Badge>;
 }
-export function MetricNumber({value,digits}:{value:number;digits:number}){
+export function MetricNumber({value,digits,delay=0}:{value:number;digits:number;delay?:number}){
   const reduced=useReduced();
   const [finished,setFinished]=useState(false);
   const formatted=fa(value,digits);
-  return <span dir="ltr" className="numerals"><span className="sr-only">{formatted}</span><span aria-hidden="true">{reduced||finished?formatted:<CountUp to={value} decimals={digits} separator="٬" duration={0.65} trigger="load" onEnd={()=>setFinished(true)}/>}</span></span>;
+  return <span dir="ltr" className="numerals"><span className="sr-only">{formatted}</span><span aria-hidden="true">{reduced||finished?formatted:<CountUp to={value} decimals={digits} separator="٬" duration={1.2} delay={delay} trigger="load" onEnd={()=>setFinished(true)}/>}</span></span>;
 }
 export function StatusBadge({status}:{status:Status}){
   const s=statuses[status];

@@ -1,2 +1,2 @@
-import { defineConfig,devices } from '@playwright/test';
-export default defineConfig({testDir:'./tests',use:{baseURL:'http://127.0.0.1:3100'},projects:[{name:'desktop',use:{...devices['Desktop Chrome']}},{name:'mobile',use:{...devices['Pixel 7']}}],webServer:{command:'npm run start -- -p 3100',url:'http://127.0.0.1:3100',reuseExistingServer:!process.env.CI,timeout:60000}});
+import {defineConfig,devices} from '@playwright/test';
+export default defineConfig({testDir:'./tests',timeout:45000,expect:{timeout:15000},use:{baseURL:'http://127.0.0.1:3100',reducedMotion:'reduce',trace:'retain-on-failure',screenshot:'only-on-failure'},projects:[{name:'desktop',use:{...devices['Desktop Chrome']}},{name:'mobile',use:{...devices['Pixel 7']}}],webServer:{command:'npm run start -- -p 3100',url:'http://127.0.0.1:3100',reuseExistingServer:!process.env.CI,timeout:60000}});

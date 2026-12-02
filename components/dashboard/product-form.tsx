@@ -87,9 +87,3 @@ export function ProductForm({initial,onSaved,onCancel}:{initial?:Product;onSaved
     <div data-neo-enter className="col-span-full form-actions"><Button type="button" variant="outline" className="rounded-full min-h-11" onClick={onCancel}><ArrowRight size={16}/>{t("انصراف")}</Button><Button type="submit" className="rounded-full min-h-11"><Save size={16}/>{t("ذخیره محصول")}</Button></div>
   </form>;
 }
-+n(price,2):money(price,2)}</p><p className="text-xs text-muted-foreground">{trackStock?fa(stock)+' عدد موجود':'بدون ردیابی موجودی'}</p></div>{description&&<p className="text-sm break-words whitespace-pre-wrap border-t border-black/10 pt-3">{description}</p>}</div></Panel>
-      <Panel title={t("محل ذخیره")} action={<Info size={16} aria-hidden="true" className="text-muted-foreground"/>}><p className="form-helper">{t("اطلاعات این نسخه فقط در همین مرورگر ذخیره می‌شود.")}</p></Panel>
-    </div>
-    <div data-neo-enter className="col-span-full form-actions"><Button type="button" variant="outline" className="rounded-full min-h-11" onClick={onCancel}><ArrowRight size={16}/>{t("انصراف")}</Button><Button type="submit" className="rounded-full min-h-11"><Save size={16}/>{t("ذخیره محصول")}</Button></div>
-  </form>;
-}

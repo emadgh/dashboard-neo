@@ -297,3 +297,39 @@ body{font-size:16px;line-height:1.75}
 @media(max-width:480px){.neo-calendar-day{min-height:56px;padding:3px}.neo-event-dot{font-size:9px}}
 
 .neo-error-screen{display:grid;place-items:center;min-height:100dvh;padding:24px}.neo-error-screen>div>div:first-child{color:var(--foreground)}[data-theme=dark] .neo-card .text-foreground{color:var(--foreground)}[data-theme=dark] .auth-password button{color:var(--muted-foreground)}[data-theme=dark] .table-scroll th{color:var(--muted-foreground)}[data-theme=dark] .field-error{color:#ffb6b6}
+
+/* Shared editable cells and contrast corrections */
+.neo-editable-cell{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:100px}
+.neo-editable-cell button{opacity:.68}
+.neo-editable-cell:hover button,.neo-editable-cell:focus-within button{opacity:1}
+.neo-inline-edit{display:grid;grid-template-columns:minmax(90px,1fr) 36px 36px;gap:3px;align-items:center;min-width:178px}
+.neo-inline-edit input{min-height:44px;background:var(--background);color:var(--foreground)}
+.neo-inline-edit button{min-height:36px;width:36px}
+[data-theme=dark] .header-bar,[data-theme=dark] .page-heading{color:var(--foreground)}
+[data-theme=dark] .neo-card{box-shadow:0 6px 24px -16px #000b,inset 0 1px 0 #ffffff15!important}
+[data-theme=dark] .side-panel{border-inline-end-color:#ffffff18}
+[data-theme=dark] .neo-success-notice{background:#254b35;color:#b1e4c4}
+[data-theme=dark] .neo-menu button:hover,[data-theme=dark] .neo-menu button:focus-visible{background:var(--accent);color:var(--accent-foreground)}
+[data-theme=dark] .neo-menu .text-muted-foreground{color:#c4cec7}
+[data-theme=dark] .neo-card:hover{border-color:#9daf9f80!important}
+[data-theme=dark] .neo-card:focus-within{border-color:#b7c8bb!important}
+[data-theme=dark] .form-helper{color:var(--muted-foreground)}
+[data-theme=dark] .neo-card input,[data-theme=dark] .neo-card textarea{color:var(--foreground)}
+[data-theme=dark] .neo-card [data-slot=select-trigger]{background:var(--muted);color:var(--foreground)}
+[data-theme=dark] .neo-card [data-slot=button][data-variant=outline]{background:var(--muted);color:var(--foreground)}
+html[dir=ltr] .auth-password input{padding-left:12px;padding-right:48px}
+html[dir=rtl] .auth-password input{padding-left:48px;padding-right:12px}
+@media(max-width:480px){.neo-editable-cell button{opacity:1}.neo-inline-edit{min-width:165px}}
+
+/* Direction and contrast refinements */
+html[dir=ltr] .branch-rtl button{text-align:start!important}
+html[dir=ltr] .auth-brand-caption{letter-spacing:.01em}
+html[lang=en] body{font-family:Arial,system-ui,sans-serif}
+html[lang=en] .metric-value{font-variant-numeric:tabular-nums}
+.neo-card .neo-editable-cell span{white-space:nowrap}
+.neo-card .neo-inline-edit input{font-variant-numeric:tabular-nums}
+[data-theme=dark] .neo-first-column{background:#303b34}
+[data-theme=dark] .neo-menu [data-highlighted]{background:#435247;color:#f2f6f3}
+[data-theme=dark] .neo-card [data-slot=button][data-variant=ghost]:hover{background:#435247;color:#f2f6f3}
+[data-theme=dark] .neo-card .bg-\[\#dfe2e0\]{color:#1e2922}
+@media(max-width:640px){.header-bar .search-box{flex:1 1 100%;min-width:0}.header-bar .flex-1:empty{flex:0 0 0}.header-bar{column-gap:6px;row-gap:8px}.header-bar>button{flex-shrink:0}}

@@ -109,3 +109,11 @@ See [docs/ui-ux-audit.md](docs/ui-ux-audit.md) for rule-level findings, changes 
 - Auth demo routes: /login, /register, /forgot-password, /verify-email, /two-factor. Error examples: /403, /500, /maintenance and fallback 404. No production login or permission enforcement.
 - GitHub Actions workflow runs build, typecheck and Playwright smoke tests on desktop/mobile. Local test instructions: npm install; npm run build; npx playwright install chromium; npm run test:e2e.
 - Public fixture API: /api/demo/catalog. See [production boundaries](docs/production-readiness.md). Real database, identity provider, RBAC enforcement, deployment and full translation remain integration tasks.
+
+## Neo 1.7 — Mock dashboard polish
+
+- **Mock only:** backend, database, production authentication and RBAC are explicitly out of scope. See [project scope](docs/production-readiness.md).
+- **Inline editing:** price and tracked stock can be edited in the shared table cell, with validation, Enter/Escape, persisted values and undo feedback. The full product form remains available.
+- **Localization:** Persian/English interface dictionary; switch language from the navbar, auth layout or appearance settings. Language selection changes default direction; RTL/LTR can also be chosen independently. Interface headings, navigation, shared table controls, auth forms and common messages are localized. Seeded and user-entered content can retain its original language; English does not change stored record values or calendar system.
+- **Theme:** dark contrast and logical spacing refinements; multi-image details show the product gallery. No new dependencies in this release.
+- **QA:** additional browser tests cover cell editing, language persistence, dark mode and representative layout checks. CI includes desktop/mobile screenshots as review artifacts. See Actions for actual results.

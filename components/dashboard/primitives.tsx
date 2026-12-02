@@ -16,16 +16,15 @@ import { fa,statuses,type Status } from '@/lib/data';
 const subscribe=(cb:()=>void)=>{const m=window.matchMedia('(prefers-reduced-motion: reduce)');m.addEventListener('change',cb);return()=>m.removeEventListener('change',cb)};
 export const useReduced=()=>useSyncExternalStore(subscribe,()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches,()=>true);
 
-export function Reveal({children,className,delay=0}:{children:ReactNode;className?:string;delay?:number}){
-  const reduced=useReduced();
-  return reduced?<div className={className}>{children}</div>:<FadeContent className={className} trigger="mount" duration={320} delay={delay} blur={false}>{children}</FadeContent>;
+export function Reveal({children,className,delay=0,stagger=0}:{children:ReactNode;className?:string;delay?:number;stagger?:number}){
+  return <FadeContent className={cn('neo-reveal',className)} trigger="mount" duration={0.36} delay={delay} stagger={stagger} initialOpacity={0.35} ease="power2.out" blur={false}>{children}</FadeContent>;
 }
 export function Branch(props:BranchedMenuProps){
   const reduced=useReduced();
   return <BranchedMenu color="#292e2b" accentColor="#101513" lineColor="#8b938f" width={260} rowHeight={42} indent={34} trunk={9} radius={8} fontSize={14} drawDuration={reduced?0:280} foldDuration={reduced?0:220} {...props} className="branch-rtl"/>;
 }
 export function SurfaceCard({children,className='',contentClassName=''}:{children:ReactNode;className?:string;contentClassName?:string}){
-  return <SpotlightCard theme="light" spotlightColor="#ffffff" intensity={0.45} borderGlow={0.35} spotlightSize={240} softness={0.8} flare={false} grain={0} className={cn('surface neo-card',className)}><Card className={cn('neo-card-content min-w-0 h-full bg-transparent border-0 shadow-none',contentClassName)}>{children}</Card></SpotlightCard>;
+  return <SpotlightCard theme="light" spotlightColor="#66776e" intensity={1} borderGlow={0.95} spotlightSize={310} softness={0.58} proximity={36} smoothing={0.25} flare={true} grain={0} className={cn('surface neo-card',className)}><Card className={cn('neo-card-content min-w-0 h-full bg-transparent border-0 shadow-none',contentClassName)}>{children}</Card></SpotlightCard>;
 }
 export function Panel({title,action,children,className=''}:{title:string;action?:ReactNode;children:ReactNode;className?:string}){
   return <SurfaceCard className={cn("h-full min-w-0",className)} contentClassName="gap-4 py-5"><CardHeader className="panel-head px-4 sm:px-5"><CardTitle className="text-base font-semibold leading-relaxed">{title}</CardTitle>{action}</CardHeader><CardContent className="min-w-0 px-4 sm:px-5">{children}</CardContent></SurfaceCard>;

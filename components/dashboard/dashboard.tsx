@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { ShoppingBag,PanelRightClose,LayoutDashboard,ShoppingCart,Package,PackagePlus,Boxes,Users,Star,CreditCard,Plug,Settings,CircleHelp,UserCog,Plus,Save } from 'lucide-react';
+import { ShoppingBag,PanelRightClose,LayoutDashboard,ShoppingCart,Package,PackagePlus,Boxes,Users,Star,CreditCard,Plug,Settings,CircleHelp,UserCog,Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CardContent } from '@/components/ui/card';
 import { Select,SelectContent,SelectItem,SelectTrigger,SelectValue } from '@/components/ui/select';
@@ -53,13 +53,13 @@ export default function Dashboard(){
   };
   const factor=periods[period].factor;
   return <SidebarProvider defaultOpen={true}><div className="scene"><div className="workspace">
-    <Sidebar side="right" collapsible="none" className="desktop-sidebar side-panel !w-full px-4 py-5"><SidebarHeader className="p-2 mb-4"><Brand/></SidebarHeader><SidebarContent className="overflow-visible"><Nav section={section} onSelect={onSelect}/></SidebarContent><SidebarFooter className="mt-auto p-2 text-xs text-muted-foreground">نسخه نمایشی · ۱٫۲</SidebarFooter></Sidebar>
+    <Sidebar side="right" collapsible="none" className="desktop-sidebar side-panel !w-full px-4 py-5"><SidebarHeader className="p-2 mb-4"><Brand/></SidebarHeader><SidebarContent className="overflow-visible"><Nav section={section} onSelect={onSelect}/></SidebarContent><SidebarFooter className="mt-auto p-2 text-xs text-muted-foreground">نسخه نمایشی · ۱٫۳</SidebarFooter></Sidebar>
     <main className="main-content"><Navbar query={query} onQuery={setQuery} onMenu={()=>setMobile(true)} onSelect={onSelect} events={events} onRead={id=>setEvents(prev=>prev.map(n=>n.id===id?{...n,read:true}:n))} onAllRead={()=>setEvents(prev=>prev.map(n=>({...n,read:true})))}/>
-    <div className="content-body">
+    <Reveal key={section} className="content-body neo-page-enter" stagger={0.04}>
       <PageHeader title={section==='dashboard'?'خوش آمدید، مدیر فروشگاه!':labels[section as keyof typeof labels]??'فروشگاه'} breadcrumb={'فروشگاه / '+(labels[section as keyof typeof labels]??'مدیریت')} description={section==='dashboard'?'نگاهی به عملکرد فروشگاه شما':section==='product-new'?'اطلاعات محصول، قیمت و وضعیت انتشار را وارد کنید.':'مدیریت و بررسی اطلاعات فروشگاه'} actions={section==='dashboard'?<>
         <Select dir="rtl" value={period} onValueChange={setPeriod}><SelectTrigger aria-label="دوره گزارش فروشگاه" className="rounded-full bg-primary text-primary-foreground min-h-11 h-auto w-auto max-w-full px-4 shadow-none"><SelectValue/></SelectTrigger><SelectContent className="neo-menu">{Object.entries(periods).map(([v,p])=><SelectItem key={v} value={v}>{p.title}</SelectItem>)}</SelectContent></Select>
-      </>:section==='products'||section==='inventory'?<Button onClick={()=>onSelect('product-new')} className="rounded-full min-h-11"><Plus size={17}/>ثبت محصول</Button>:section==='product-new'?<Button type="submit" form="product-create-form" className="rounded-full min-h-11"><Save size={16}/>ذخیره محصول</Button>:undefined}/>
-      {section==='dashboard'&&!query.trim()&&<><Metrics factor={factor}/><div className="summary-grid"><SummaryChart factor={factor}/><ProductList onOpen={onOpen} onAll={()=>onSelect('products')}/></div><div className="summary-grid"><Orders onOpen={onOpen} onAll={()=>onSelect('orders')}/><CustomerList onOpen={onOpen} onAll={()=>onSelect('customers')}/></div></>}
+      </>:section==='products'||section==='inventory'?<Button onClick={()=>onSelect('product-new')} className="rounded-full min-h-11"><Plus size={17}/>ثبت محصول</Button>:section==='product-new'?<Button variant="outline" onClick={()=>onSelect('products')} className="rounded-full min-h-11">بازگشت به محصولات</Button>:undefined}/>
+      {section==='dashboard'&&!query.trim()&&<><Metrics factor={factor}/><div className="summary-grid neo-grid-enter"><SummaryChart factor={factor}/><ProductList onOpen={onOpen} onAll={()=>onSelect('products')}/></div><div className="summary-grid neo-grid-enter"><Orders onOpen={onOpen} onAll={()=>onSelect('orders')}/><CustomerList onOpen={onOpen} onAll={()=>onSelect('customers')}/></div></>}
       {section==='dashboard'&&query.trim()&&<><Orders query={query} onOpen={onOpen}/><ProductList query={query} full onOpen={onOpen}/><CustomerList query={query} full onOpen={onOpen}/></>}
       {section==='orders'&&<Orders query={query} onOpen={onOpen}/>}
       {(section==='products'||section==='inventory')&&<ProductList query={query} full inventory={section==='inventory'} onOpen={onOpen}/>}
@@ -67,7 +67,7 @@ export default function Dashboard(){
       {section==='product-new'&&<ProductForm onSaved={onSaved} onCancel={()=>onSelect('products')}/>}
       {accountSections.includes(section)&&<AccountPage key={section} section={section} onSelect={onSelect}/>}
       {!['dashboard','orders','products','inventory','customers','product-new',...accountSections].includes(section)&&<Panel title={labels[section as keyof typeof labels]??'مدیریت'}><p className="text-muted-foreground">این بخش در نسخه نمایشی به سرویس واقعی متصل نیست.</p>{section==='help'&&<p className="mt-3">از منوی سمت راست برای جابه‌جایی، از جستجو برای یافتن رکورد و از دکمه مشاهده برای باز کردن جزئیات استفاده کنید.</p>}</Panel>}
-    </div></main>
+    </Reveal></main>
   </div></div>
   <Drawer direction="right" open={mobile} onOpenChange={setMobile}><DrawerContent dir="rtl" className="detail-drawer !w-[min(90vw,340px)]"><DrawerHeader className="text-start shrink-0"><DrawerTitle>منوی فروشگاه</DrawerTitle><DrawerDescription>ناوبری بخش‌ها</DrawerDescription></DrawerHeader><div className="drawer-body flex-1"><Brand/><div className="mt-6"><Nav section={section} onSelect={onSelect}/></div><DrawerClose asChild><Button variant="outline" className="rounded-full mt-6 w-full min-h-11"><PanelRightClose size={16}/>بستن</Button></DrawerClose></div></DrawerContent></Drawer>
   <RecordDrawer detail={detail} onClose={()=>setDetail(null)}/></SidebarProvider>;

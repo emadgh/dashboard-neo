@@ -1,5 +1,5 @@
 'use client';
-import { useState,type FormEvent,type ReactNode } from 'react';
+import { useRef,useState,type FormEvent,type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -11,13 +11,23 @@ import SpringCheck from '@/components/react-bits/springcheck';
 import StatusMark from '@/components/react-bits/statusmark';
 import { saveProduct } from '@/lib/catalog';
 import { fa,money,type Product } from '@/lib/data';
-import { ArrowRight,Save } from 'lucide-react';
+import { ArrowRight,Save,Package,ClipboardList,Info } from 'lucide-react';
 
 const categories=[{value:'دیجیتال',label:'کالای دیجیتال'},{value:'پوشاک',label:'پوشاک'},{value:'ورزشی',label:'ورزشی'},{value:'خانه',label:'خانه و زندگی'},{value:'سایر',label:'سایر'}];
-function Field({label,id,children,wide=false}:{label:string;id?:string;children:ReactNode;wide?:boolean}){
-  return <div className={'form-field '+(wide?'col-span-full':'')}><Label htmlFor={id} className="text-sm">{label}</Label>{children}</div>;
+type FieldKey='name'|'sku'|'category';
+type Errors=Partial<Record<FieldKey,string>>;
+const ids:Record<FieldKey,string>={name:'product-name',sku:'product-sku',category:'product-category'};
+function Field({label,id,children,wide=false,help,error}:{label:string;id:string;children:ReactNode;wide?:boolean;help?:string;error?:string}){
+  return <div className={'form-field '+(wide?'col-span-full':'')}>
+    <Label htmlFor={id} className="text-sm font-medium">{label}</Label>
+    {children}
+    {help&&<p id={id+'-help'} className="form-helper">{help}</p>}
+    {error&&<p id={id+'-error'} className="field-error" role="alert">{error}</p>}
+  </div>;
 }
-
+function CheckControl({label,checked,onChange}:{label:string;checked:boolean;onChange:(v:boolean)=>void}){
+  return <SpringCheck className="form-check" label={label} checked={checked} onChange={onChange} boxSize={22} boxRadius={7} color="#28322b" fillColor="#28322b" checkColor="#fff" fontSize={14} doneOpacity={1} strike="none"/>;
+}
 export function ProductForm({onSaved,onCancel}:{onSaved:(p:Product)=>void;onCancel:()=>void}){
   const [name,setName]=useState('');
   const [sku,setSku]=useState('');
@@ -27,33 +37,44 @@ export function ProductForm({onSaved,onCancel}:{onSaved:(p:Product)=>void;onCanc
   const [stock,setStock]=useState(0);
   const [trackStock,setTrackStock]=useState(true);
   const [published,setPublished]=useState(false);
+  const [errors,setErrors]=useState<Errors>({});
   const [error,setError]=useState('');
+  const [submitted,setSubmitted]=useState(false);
+  const summary=useRef<HTMLDivElement>(null);
+  const validate=(key:FieldKey,value:string):string|undefined=>!value.trim()?({name:'نام محصول را وارد کنید.',sku:'کد کالا را وارد کنید.',category:'دسته‌بندی محصول را انتخاب کنید.'})[key]:undefined;
+  const check=(key:FieldKey,value:string)=>setErrors(prev=>({...prev,[key]:validate(key,value)}));
+  const clear=(key:FieldKey)=>setErrors(prev=>({...prev,[key]:undefined}));
+  const focusSummary=()=>requestAnimationFrame(()=>summary.current?.focus());
   const submit=(e:FormEvent<HTMLFormElement>)=>{
-    e.preventDefault();setError('');
-    if(!name.trim()||!sku.trim()||!category){setError('نام محصول، کد کالا و دسته‌بندی الزامی است.');return}
-    if(!Number.isFinite(price)||price<0||!Number.isInteger(stock)||stock<0){setError('قیمت و موجودی معتبر وارد کنید.');return}
-    const p:Product={id:globalThis.crypto?.randomUUID?.()??'p-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10),name:name.trim(),sku:sku.trim(),category,description:description.trim(),price,stock:trackStock?stock:0,sales:0,icon:'',published,trackStock};
-    try{saveProduct(p);onSaved(p)}catch(err){setError(err instanceof Error?err.message:'ذخیره محصول ناموفق بود.')}
+    e.preventDefault();setSubmitted(true);setError('');
+    const next:Errors={name:validate('name',name),sku:validate('sku',sku),category:validate('category',category)};
+    setErrors(next);
+    if(Object.values(next).some(Boolean)){focusSummary();return}
+    if(!Number.isFinite(price)||price<0||!Number.isInteger(stock)||stock<0){setError('قیمت و موجودی معتبر وارد کنید.');focusSummary();return}
+    const p:Product={id:globalThis.crypto?.randomUUID?.()??'p-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10),name:name.trim(),sku:sku.trim(),category,description:description.trim(),price:Math.round(price*100)/100,stock:trackStock?stock:0,sales:0,icon:'',published,trackStock};
+    try{saveProduct(p);onSaved(p)}catch(err){const message=err instanceof Error?err.message:'ذخیره محصول ناموفق بود.';if(message==='کد کالا تکراری است.')setErrors(prev=>({...prev,sku:message}));else setError(message);focusSummary()}
   };
-  return <form id="product-create-form" className="product-section product-form-grid" onSubmit={submit}>
-    <div className="space-y-5 min-w-0">
-      <Panel title="اطلاعات پایه"><div className="form-fields">
-        <Field label="نام محصول *" id="product-name"><Input id="product-name" required value={name} onChange={e=>setName(e.target.value)} placeholder="مثلاً هدفون بی‌سیم" maxLength={100} className="h-11"/></Field>
-        <Field label="کد کالا *" id="product-sku"><Input id="product-sku" dir="ltr" required value={sku} onChange={e=>setSku(e.target.value)} placeholder="SKU-001" maxLength={40} className="h-11 text-start"/></Field>
-        <Field label="دسته‌بندی *"><div className="form-micro-select"><GlideSelect options={categories} value={category} onChange={setCategory} placeholder="انتخاب دسته‌بندی" align="right" size="lg" radius={12} menuWidth={205} accentColor="#1c2a22" surfaceColor="#f4f6f4" highlightColor="#dce2de" textColor="#26342b" ariaLabel="دسته‌بندی محصول"/></div></Field>
-        <Field label="توضیحات محصول" id="product-description" wide><Textarea id="product-description" value={description} onChange={e=>setDescription(e.target.value)} placeholder="ویژگی‌ها و مشخصات محصول…" maxLength={1500} rows={5}/></Field>
+  const errorEntries=(Object.entries(errors) as [FieldKey,string|undefined][]).filter(([,v])=>!!v);
+  return <form id="product-create-form" noValidate className="product-section product-form-grid" onSubmit={submit}>
+    {submitted&&(error||errorEntries.length>0)&&<div ref={summary} tabIndex={-1} role="alert" className="col-span-full rounded-2xl bg-[#f3e5e5] px-4 py-3 text-[#962c2c]"><p className="font-medium">اطلاعات نیاز به بررسی دارد.</p>{error&&<p className="text-sm mt-1">{error}</p>}{errorEntries.map(([key,message])=><button type="button" className="block text-start underline text-sm mt-1" key={key} onClick={()=>{const el=document.getElementById(ids[key]);(el?.matches('input')?el:el?.querySelector<HTMLElement>('button'))?.focus()}}>{message}</button>)}</div>}
+    <div className="product-form-main neo-grid-enter">
+      <Panel title="اطلاعات محصول" action={<ClipboardList size={18} className="text-muted-foreground" aria-hidden="true"/>}><div className="form-fields">
+        <Field label="نام محصول *" id={ids.name} wide error={errors.name} help="نامی واضح و قابل جستجو انتخاب کنید."><Input id={ids.name} required aria-invalid={!!errors.name} aria-describedby={ids.name+'-help'+(errors.name?' '+ids.name+'-error':'')} value={name} onChange={e=>{setName(e.target.value);clear('name')}} onBlur={()=>check('name',name)} placeholder="مثلاً هدفون بی‌سیم" maxLength={100} className="h-11"/></Field>
+        <Field label="کد کالا (SKU) *" id={ids.sku} error={errors.sku} help="شناسه یکتا برای مدیریت موجودی."><Input id={ids.sku} dir="ltr" required aria-invalid={!!errors.sku} aria-describedby={ids.sku+'-help'+(errors.sku?' '+ids.sku+'-error':'')} value={sku} onChange={e=>{setSku(e.target.value);clear('sku')}} onBlur={()=>check('sku',sku)} placeholder="SKU-001" maxLength={40} className="h-11 text-start"/></Field>
+        <div className="form-field"><span id="product-category-label" className="text-sm font-medium">دسته‌بندی *</span><div id={ids.category} className="form-micro-select" role="group" aria-labelledby="product-category-label" aria-invalid={!!errors.category} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))check('category',category)}}><GlideSelect options={categories} value={category} onChange={v=>{setCategory(v);clear('category')}} placeholder="انتخاب دسته‌بندی" align="right" size="lg" radius={12} menuWidth={205} accentColor="#1c2a22" surfaceColor="#f4f6f4" highlightColor="#dce2de" textColor="#26342b" ariaLabel="دسته‌بندی محصول (الزامی)"/></div><p className="form-helper">گروه اصلی محصول را مشخص کنید.</p>{errors.category&&<p id="product-category-error" className="field-error" role="alert">{errors.category}</p>}</div>
+        <Field label="توضیحات محصول" id="product-description" wide help={fa(description.length)+' از '+fa(1500)+' نویسه'}><Textarea id="product-description" aria-describedby="product-description-help" value={description} onChange={e=>setDescription(e.target.value)} placeholder="ویژگی‌ها، کاربرد و مشخصات محصول را وارد کنید…" maxLength={1500} rows={5} className="resize-y min-h-28"/></Field>
       </div></Panel>
-      <Panel title="قیمت و موجودی"><div className="form-fields">
-        <Field label="قیمت فروش (دلار)"><ScrubField label="قیمت" suffix="$" value={price} onChange={setPrice} min={0} max={1000000} step={0.01} size="lg" accent="#26342b" chipColor="#dce2de" showDelta={false}/></Field>
-        <Field label="تعداد موجودی"><ScrubField label="تعداد" suffix="" value={stock} onChange={v=>setStock(Math.round(v))} min={0} max={1000000} step={1} size="lg" accent="#26342b" chipColor="#dce2de" disabled={!trackStock} showDelta={false}/></Field>
-        <Field label="مدیریت موجودی" wide><SpringCheck label="موجودی این محصول ردیابی شود" checked={trackStock} onChange={setTrackStock} boxSize={22} boxRadius={7} color="#28322b" fillColor="#28322b" checkColor="#fff" fontSize={14} doneOpacity={1} strike="none"/></Field>
+      <Panel title="قیمت و موجودی" action={<Package size={18} className="text-muted-foreground" aria-hidden="true"/>}><div className="form-fields">
+        <div className="form-field"><ScrubField className="form-scrub" label="قیمت فروش (دلار)" suffix="$" value={price} onChange={v=>setPrice(Math.round(v*100)/100)} min={0} max={1000000} step={0.01} size="lg" accent="#26342b" chipColor="#dce2de" showDelta={false}/><p className="form-helper">مقدار را تایپ کنید یا با ماوس تغییر دهید.</p></div>
+        <div className="form-field"><ScrubField className="form-scrub" label="تعداد موجودی" suffix="" value={stock} onChange={v=>setStock(Math.round(v))} min={0} max={1000000} step={1} size="lg" accent="#26342b" chipColor="#dce2de" disabled={!trackStock} showDelta={false}/><p className="form-helper">{trackStock?'تعداد قابل فروش در انبار.':'ردیابی موجودی غیرفعال است.'}</p></div>
+        <div className="col-span-full border-t border-black/10 pt-3"><CheckControl label="موجودی این محصول ردیابی شود" checked={trackStock} onChange={setTrackStock}/></div>
       </div></Panel>
-      {error&&<p role="alert" className="rounded-xl bg-[#f3e5e5] px-4 py-3 text-[#9b3030]">{error}</p>}
-      <div className="flex gap-3 flex-wrap items-center"><Button type="submit" className="rounded-full min-h-11 sm:hidden"><Save size={16}/>ذخیره محصول</Button><Button type="button" variant="outline" className="rounded-full min-h-11" onClick={onCancel}><ArrowRight size={16}/>انصراف</Button></div>
     </div>
-    <div className="space-y-5 min-w-0">
-      <Panel title="انتشار و وضعیت"><div className="space-y-4"><SpringCheck label="محصول منتشر شود" checked={published} onChange={setPublished} boxSize={22} boxRadius={7} color="#28322b" fillColor="#28322b" checkColor="#fff" fontSize={14} doneOpacity={1} strike="none"/><StatusMark status={published?'done':'pending'} strike={false} color="#686b69" doneColor="#176449" label={published?'آماده انتشار':'پیش‌نویس'}/><p className="text-xs text-muted-foreground">اطلاعات در این نسخه به‌صورت محلی در مرورگر ذخیره می‌شود.</p></div></Panel>
-      <Panel title="پیش‌نمایش محصول"><div className="space-y-4"><ProductIcon name=""/><p className="font-semibold text-lg break-words">{name.trim()||'نام محصول'}</p><p className="text-sm text-muted-foreground">{category||'بدون دسته‌بندی'}</p><p className="font-semibold">{money(price,2)}</p><p className="text-xs text-muted-foreground">{trackStock?fa(stock)+' عدد موجود':'بدون ردیابی موجودی'}</p>{description&&<p className="text-sm break-words">{description}</p>}</div></Panel>
+    <div className="product-form-aside neo-grid-enter">
+      <Panel title="وضعیت انتشار"><div className="space-y-3"><div className="flex items-center justify-between flex-wrap gap-3"><StatusMark status={published?'done':'pending'} strike={false} color="#686b69" doneColor="#176449" label={published?'آماده انتشار':'پیش‌نویس'}/></div><CheckControl label="محصول منتشر شود" checked={published} onChange={setPublished}/><p className="form-helper">محصول پیش‌نویس در پیش‌نمایش فروشگاه نمایش داده نمی‌شود.</p></div></Panel>
+      <Panel title="پیش‌نمایش زنده"><div className="space-y-3"><div className="product-preview-art"><ProductIcon name=""/></div><p className="text-xs text-muted-foreground">{category||'بدون دسته‌بندی'}</p><p className="font-semibold text-lg leading-relaxed break-words">{name.trim()||'نام محصول'}</p><p className="text-xs text-muted-foreground break-all">{sku||'کد کالا'}</p><div className="flex flex-wrap justify-between items-center gap-2"><p className="font-semibold text-lg">{money(price,2)}</p><p className="text-xs text-muted-foreground">{trackStock?fa(stock)+' عدد موجود':'بدون ردیابی موجودی'}</p></div>{description&&<p className="text-sm break-words whitespace-pre-wrap border-t border-black/10 pt-3">{description}</p>}</div></Panel>
+      <Panel title="محل ذخیره" action={<Info size={16} aria-hidden="true" className="text-muted-foreground"/>}><p className="form-helper">اطلاعات این نسخه فقط در همین مرورگر ذخیره می‌شود.</p></Panel>
     </div>
+    <div className="col-span-full form-actions"><Button type="button" variant="outline" className="rounded-full min-h-11" onClick={onCancel}><ArrowRight size={16}/>انصراف</Button><Button type="submit" className="rounded-full min-h-11"><Save size={16}/>ذخیره محصول</Button></div>
   </form>;
 }

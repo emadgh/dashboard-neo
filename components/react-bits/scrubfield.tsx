@@ -60,6 +60,8 @@ const SIZES: Record<ScrubFieldSize, { height: number; font: number; radius: numb
   lg: { height: 44, font: 16, radius: 10, width: 160 }
 };
 
+// Accept Persian and Arabic-Indic numeric input without changing the scrub animation.
+const normalizeNumber = (s: string) => s.replace(/[۰-۹]/g,c=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c))).replace(/[٠-٩]/g,c=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))).replace(/٫/g,'.').replace(/[٬,]/g,'');
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 const decimalsOf = (n: number) => {
   const s = String(n);
@@ -269,7 +271,7 @@ const ScrubField: React.FC<ScrubFieldProps> = ({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    const typedNumber = draft !== null && draft.trim() !== '' ? Number(draft) : NaN;
+    const typedNumber = draft !== null && draft.trim() !== '' ? Number(normalizeNumber(draft)) : NaN;
     const from = Number.isNaN(typedNumber) ? valueRef.current : typedNumber;
     const deltas: Record<string, number> = {
       ArrowUp: step * multiplierOf(e),
@@ -302,7 +304,7 @@ const ScrubField: React.FC<ScrubFieldProps> = ({
   };
 
   const handleBlur = () => {
-    const n = draft === null ? NaN : parseFloat(draft.replace(/[^\d.-]/g, ''));
+    const n = draft === null ? NaN : Number(normalizeNumber(draft).trim() || 'NaN');
     if (!Number.isNaN(n)) {
       commit(n);
       onCommit?.(valueRef.current);

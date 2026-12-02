@@ -27,14 +27,14 @@ npm start
 - [shadcn/ui](https://ui.shadcn.com/): سورس رجیستری رسمی new-york-v4 داخل `components/ui`؛ تنها مسیر importهای رجیستری با alias پروژه جایگزین شده است.
 - Recharts: نمودار مقایسه‌ای با tooltip و محورهای RTL.
 - [Yekan](https://github.com/DediData/Yekan-Font): WOFF2 اصلی با مجوز OFL در مسیر عمومی سایت؛ فونت محلی، بدون CDN.
-- [better-layout](https://github.com/jakubkrehel/skills/tree/main/skills/better-layout): دستورالعمل‌ها در `.agents/skills/better-layout` ذخیره شده‌اند. دستور نصب رسمی اختیاری: `npm run skill:layout`.
+- [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill): جایگزین راهنمای قبلی؛ تمام ۴۹ فایل اجرایی و داده‌های رسمی (بدون مجموعه تست upstream)، همراه با مجوز، در `.agents/skills/ui-ux-pro-max` نگهداری شده‌اند. برای استفاده از CLI جستجو، Python 3 کافی است. `npm run skill:layout` دستور نصب/به‌روزرسانی اختیاری از مخزن رسمی است.
 
 ## تغییرات چیدمان
 
 - شبکه KPI بر اساس container query و نه صرفاً viewport: ۱، ۲، ۳ و ۵ ستون؛ در چیدمان‌های میانی ردیف نهایی متوازن است.
 - گروه‌بندی با فاصله، هم‌ترازی لبه‌ها، حذف کنترل تکراری انتخاب دوره و استفاده از خواص منطقی RTL.
 - جدول دارای پیمایش افقی محدود به کارت و راهنمای پیمایش در عرض کم؛ Drawer دارای بدنه قابل پیمایش و footer ثابت در جریان.
-- Drawer، صفحه جزئیات و Sidebar از Branch مشترک استفاده می‌کنند.
+- Sidebar و منوی موبایل از Branch مشترک استفاده می‌کنند؛ جزئیات از نسخه ۱٫۳ بدون Branch و یکجا نمایش داده می‌شوند.
 - پس‌زمینه از GradientBlinds رسمی با رنگ‌های #969b98 و #424744 و نور خنثی کم‌شدت استفاده می‌کند. در حالت reduced motion و عدم پشتیبانی WebGL2، پس‌زمینه گرادیانی ثابت برقرار می‌ماند.
 - داده‌ها همچنان نمونه هستند؛ Backend وجود ندارد.
 
@@ -48,8 +48,28 @@ npm start
 - ثبت محصول از منوی «ثبت محصول» یا دکمهٔ صفحه محصولات: GlideSelect دسته‌بندی، ScrubField قیمت و موجودی، SpringCheck گزینه‌ها، StatusMark وضعیت، پیش‌نمایش، اعتبارسنجی و ذخیره در localStorage. پس از ثبت، محصول در جدول ظاهر می‌شود و رویداد جدید در اعلان‌ها ایجاد می‌شود.
 - پنل نمایندگان، تنظیمات، گذرواژه، امنیت و خروج فعلاً نمایشی‌اند؛ به backend یا سرویس احراز هویت متصل نیستند. پیش‌نمایش فروشگاه فقط محصولات منتشرشده را نشان می‌دهد. اعلان‌های نمونه و وضعیت خواندن آن‌ها در حافظهٔ صفحه نگهداری می‌شوند.
 
+## امکانات نسخه ۱٫۳
+
+- نمایش یکجای تمام مشخصات و فعالیت‌ها در Drawer و صفحه کامل، بدون ناوبری شاخه‌ای.
+- SpotlightCard رسمی React Bits بدون تغییر در سورس؛ پارامترهای Wrapper برای تضاد قابل مشاهده روی کارت‌های روشن تنظیم شده‌اند.
+- انیمیشن ورود صفحه و کارت‌ها با FadeContent رسمی، فاصله زمانی ۴۰ms و حرکت عمودی کوتاه؛ احترام به reduced motion.
+- فرم ثبت محصول با ستون اطلاعات و ستون پیش‌نمایش، عرض یکسان کنترل‌ها، راهنمای فیلد، خطای درجا و نوار عملیات واحد.
+- راهنمای طراحی قبلی از مخزن حذف و UI/UX Pro Max جایگزین شده است؛ طراحی نقره‌ای و فونت یکان همچنان حفظ می‌شوند.
+
+## استفاده از Skill جدید
+
+از ریشه پروژه، پس از نصب Python 3:
+
+```bash
+python .agents/skills/ui-ux-pro-max/scripts/search.py "stagger cards entrance" --domain gsap
+python .agents/skills/ui-ux-pro-max/scripts/search.py "form inline validation" --domain ux
+python .agents/skills/ui-ux-pro-max/scripts/search.py "accessible form" --stack shadcn
+```
+
+این نسخه با قواعد stagger-sequence، transform-performance، reduced-motion، inline-validation، error-summary و touch-friendly-input از راهنمای رسمی بازنگری شده است. طراحی موجود `design.md` بر هر پیشنهاد تغییر هویت بصری اولویت دارد.
+
 ## اعتبارسنجی
 
-اصل skill از GitHub خوانده و فایل‌های آن ذخیره شده‌اند. اجرای CLI نصب skill و نصب npm در محیط تهیه تغییرات به علت عدم دسترسی شبکه ممکن نبود. اعتبارسنجی ساختاری و بررسی importها انجام می‌شود؛ اجرای build، typecheck کامل وابسته به npm، تست مرورگر 320px، زوم 200%، RTL/LTR mirror، WebGL و رفتار واقعی Drawer هنوز تأیید نشده‌اند.
+راهنمای UI/UX Pro Max، مراجع و داده‌های UX، motion و stack از GitHub خوانده و برای اصلاحات استفاده شدند. مجموعه اجرایی رسمی به‌صورت مستقیم از GitHub وارد شد (نه با CLI نصب). جستجوی Python در محیط تهیه تغییرات اجرا نشده است. اجرای CLI نصب skill و نصب npm در این محیط به علت عدم دسترسی شبکه ممکن نبود. اعتبارسنجی ساختاری و بررسی importها انجام می‌شود؛ اجرای build، typecheck کامل وابسته به npm، تست مرورگر 320px، زوم 200%، RTL/LTR mirror، WebGL و رفتار واقعی Drawer هنوز تأیید نشده‌اند.
 
-Design tokens: `design.md`. مجوزهای کد و فونت در `licenses` و `public/fonts` و `.agents/skills/better-layout` قرار دارند.
+Design tokens: `design.md`. مجوزهای کد و فونت در `licenses` و `public/fonts` و `.agents/skills/ui-ux-pro-max` قرار دارند.
